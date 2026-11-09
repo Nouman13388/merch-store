@@ -1,5 +1,7 @@
+import type { SearchSchemaInput } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
-import { products } from '../data/products'
-import { ProductCard } from '../components/ui/ProductCard'
+import { Catalog } from '../features/catalog/Catalog'
+import { searchSchema } from '../features/catalog/search'
 import { pageHead } from '../lib/meta'
-export const Route = createFileRoute('/shop/')({head:()=>pageHead('The collection'),component:()=> <div className="container section"><p className="eyebrow">Catalog / The everyday collection</p><h1>A considered wardrobe.</h1><div className="product-grid">{products.map(product=><ProductCard key={product.id} product={product}/>)}</div></div>})
+export const Route = createFileRoute('/shop/')({validateSearch:(search:Record<string,unknown>&SearchSchemaInput)=>searchSchema.parse(search),head:()=>pageHead('The collection'),component:Page})
+function Page(){const search=Route.useSearch();const navigate=Route.useNavigate();return <Catalog search={search} onChange={next=>{void navigate({search:{...search,...next}})}}/>}

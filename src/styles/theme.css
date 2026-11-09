@@ -26,3 +26,5 @@
   --color-ink-2:var(--ink-2); --color-line:var(--line); --color-primary:var(--primary); --color-on-primary:var(--on-primary);
   --color-accent:var(--accent); --color-sale:var(--sale); --color-success:var(--success); --color-focus:var(--focus);
 }
+:root{--swatch-clay:#b97756;--swatch-ink:#22242b;--swatch-indigo:#34476b;--swatch-oat:#d7c9b0;--swatch-espresso:#59402f;--swatch-chalk:#f1eee6;--swatch-slate:#6c7984;--swatch-blue:#4b78a0}
+.color-clay{--swatch:var(--swatch-clay)}.color-ink{--swatch:var(--swatch-ink)}.color-indigo{--swatch:var(--swatch-indigo)}.color-oat{--swatch:var(--swatch-oat)}.color-espresso{--swatch:var(--swatch-espresso)}.color-chalk{--swatch:var(--swatch-chalk)}.color-slate{--swatch:var(--swatch-slate)}.color-blue{--swatch:var(--swatch-blue)}
