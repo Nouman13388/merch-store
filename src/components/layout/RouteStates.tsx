@@ -1,0 +1,5 @@
+import { Link } from '@tanstack/react-router'
+import { Button } from '../ui/Button'
+export function NotFound(){return <section className="container not-found"><p className="eyebrow muted">404 / Between the pages</p><div className="not-found-number serif" aria-hidden="true">404</div><h1>A little off the page.</h1><p className="muted">This piece of the story isn’t here.<br/>There’s plenty more to explore.</p><div className="confirmation-actions"><Link className="button" to="/shop">Explore the collection →</Link><Link className="button secondary" to="/">Back to the studio</Link></div></section>}
+export function Pending(){return <div className="container empty" role="status"><p className="eyebrow muted">One moment</p><h2>Turning the page…</h2></div>}
+export function RouteError({reset}:{reset:()=>void}){return <div className="container empty" role="alert"><p className="eyebrow muted">A small interruption</p><h1>Let’s try that again.</h1><p>Something went wrong while opening this page.</p><Button onClick={reset}>Try again</Button> <Link className="button secondary" to="/">Back to the studio</Link></div>}
