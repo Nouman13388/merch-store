@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+[data-theme='light-studio'], :root {
+  color-scheme: light;
+  --bg:#FAFAF8; --surface:#F1F0EC; --card:#FFFFFF; --ink:#151515; --ink-2:#5C5C58; --line:#E3E1DA;
+  --primary:#1F2A24; --on-primary:#FAFAF8; --accent:#3F5B4A; --sale:#B42318; --success:#15603A; --focus:#3F5B4A;
+  --overlay: #15151566;
+}
+[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg:#0E0F12; --surface:#17191F; --card:#1D2027; --ink:#F3F2EE; --ink-2:#A5A7AE; --line:#2A2D36;
+  --primary:#C8A97E; --on-primary:#0E0F12; --accent:#C8A97E; --sale:#F0705F; --success:#5CC48F; --focus:#C8A97E;
+  --overlay:#0E0F12AA;
+}
+[data-theme='warm-clay'] {
+  color-scheme: light;
+  --bg:#FBF6F1; --surface:#F3E6DA; --card:#FFFDF9; --ink:#2B1D18; --ink-2:#5B463D; --line:#E6D3C2;
+  --primary:#8A3B24; --on-primary:#FBF6F1; --accent:#C2703D; --sale:#A3361F; --success:#2F6B4F; --focus:#8A3B24;
+}
+[data-theme='ocean'] {
+  color-scheme: light;
+  --bg:#FFFFFF; --surface:#EEF3F9; --card:#FFFFFF; --ink:#0F1E33; --ink-2:#44566E; --line:#D8E2EE;
+  --primary:#1B4B8F; --on-primary:#FFFFFF; --accent:#3C78C8; --sale:#B42318; --success:#15603A; --focus:#1B4B8F;
+}
+@theme inline {
+  --color-bg:var(--bg); --color-surface:var(--surface); --color-card:var(--card); --color-ink:var(--ink);
+  --color-ink-2:var(--ink-2); --color-line:var(--line); --color-primary:var(--primary); --color-on-primary:var(--on-primary);
+  --color-accent:var(--accent); --color-sale:var(--sale); --color-success:var(--success); --color-focus:var(--focus);
+}
