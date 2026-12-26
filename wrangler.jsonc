@@ -9,7 +9,7 @@
     {
       "binding": "DB",
       "database_name": "redline-orders",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "f86989fb-5686-4c55-8da8-74c892a19a89",
       "migrations_dir": "migrations"
     }
   ],
