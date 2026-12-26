@@ -39,5 +39,23 @@
 
 ---
 
-## Live Browser QA — Round 2 (Deep Real-User UX & Interaction Audit)
-*In progress after deploying Round 1 fixes...*
+## Live Browser QA — Round 2 (Deep Real-User UX & Interaction Audit — Version `973e51af`)
+- **Viewports tested:** Desktop `1280×800`, Tablet `768×1024`, Mobile `390×844`
+- **Console / Network:** 0 console errors, 0 failed network requests, 0 horizontal overflow on all pages.
+- **Round 1 Fixes Verified:**
+  - Mobile sticky Add-to-Bag bar compact (`86.8px`), no thumbnail or footer overlap — **PASS**
+  - Desktop `/checkout` Phone/Email top-alignment, clean helper spacing, full-width City — **PASS**
+  - `/cart` reload renders exact bag count with zero `(0)` flash — **PASS**
+
+### Prioritized Round 2 Findings
+
+| # | Impact | Area | Finding | Status |
+| --- | --- | --- | --- | --- |
+| 6 | High | Cart Drawer | With 4+ items, `Subtotal` and `Proceed to COD checkout` scroll below the fold instead of staying pinned at the bottom of a scrollable drawer body. | Open |
+| 7 | High | Pre-order / Coming Soon | Pre-order jackets (`inStock: false`) have no `Pre-order` badge in Cart Drawer, `/cart`, or `/checkout`, and the PDP trust box still shows `"Delivery in 4 to 5 days"` under the `Pre-order` CTA. | Open |
+| 8 | High | PDP Colour Selector | Single-colourway jackets (e.g. `Burgundy Leather Jacket`) list multiple colour tags (`Burgundy`, `Brown`) as selectable variants, so picking `Brown` changes the label/cart variant without changing the product photo. | Open |
+| 9 | High | Toast & Links | Add-to-bag toast overlaps top-right PDP controls on mobile, and `.text-link` (`min-height: 44px` + `border-bottom`) puts underlines ~15px below text across Toast, `/cart`, Footer, and `/contact`. | Open |
+| 10 | Medium | Cart Drawer A11y | When Cart Drawer is opened from the Toast's `View bag` button (which unmounts the toast), pressing `Escape` drops focus to `document.body` instead of returning to the header `Bag` button. | Open |
+| 11 | Medium | Tablet (`768px`) | On `/checkout`, Email placeholder truncates mid-word and `"4 JACKETS"` wraps onto 2 lines; on PDP, quantity stepper wraps awkwardly above `Add to bag`; on `/`, `"LEATHER JACKETS 2026"` pill wraps onto 2 lines. | Open |
+| 12 | Medium | Contact Success | `"Send on WhatsApp →"` and `"Write another message"` buttons touch vertically with ~0px gap; `/contact` FAQ heading sits tight against its subtitle on tablet. | Open |
+| 13 | Medium | Placeholder Imagery | Template stock photos (and visible `"ZARA BASIC"` tag in `jacket.jpg`) remain until owner swaps Red.Line assets in `public/images/` + `src/data/media.ts`. | Pending owner assets |
