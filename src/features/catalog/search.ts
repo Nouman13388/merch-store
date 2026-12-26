@@ -1,49 +1,31 @@
 import { z } from "zod";
 import type { Product } from "../../data/products.ts";
-export const categories = [
-  "All",
-  "Outerwear",
-  "Knitwear",
-  "Shirting",
-  "Trousers",
-  "Footwear",
-  "Objects",
-] as const;
-export const allSizes = [
-  "Any",
-  "S",
-  "M",
-  "L",
-  "XL",
-  "One Size",
-  "36",
-  "37",
-  "38",
-  "39",
-  "40",
-] as const;
+
+export const categories = ["All", "Clean Leather", "Racing"] as const;
+export const allSizes = ["Any", "S", "M", "L", "XL"] as const;
 export const allColors = [
   "Any",
-  "Clay",
-  "Ink",
-  "Indigo",
-  "Oat",
-  "Espresso",
-  "Rose",
-  "Chalk",
-  "Slate",
-  "Blue",
+  "Black",
+  "Burgundy",
+  "Red",
+  "White",
+  "Green",
+  "Brown",
+  "Cognac",
 ] as const;
+
 export const searchSchema = z.object({
   category: z.enum(categories).catch("All"),
   size: z.enum(allSizes).catch("Any"),
   color: z.enum(allColors).catch("Any"),
-  maxPrice: z.coerce.number().int().min(0).max(1000000).catch(1000000),
+  maxPrice: z.coerce.number().int().min(0).max(100000).catch(100000),
   sort: z
     .enum(["featured", "price-low", "price-high", "name"])
     .catch("featured"),
 });
+
 export type CatalogSearch = z.infer<typeof searchSchema>;
+
 export function filterProducts(
   products: Product[],
   search: CatalogSearch,

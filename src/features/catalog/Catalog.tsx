@@ -5,9 +5,11 @@ import { ProductCard } from "../../components/ui/ProductCard";
 import { Select } from "../../components/ui/Select";
 import { Chip } from "../../components/ui/Chip";
 import { Button } from "../../components/ui/Button";
+import { money } from "../../lib/money";
 import { QuickView } from "./QuickView";
 import { allColors, allSizes, categories, filterProducts } from "./search";
 import type { CatalogSearch } from "./search";
+
 export function Catalog({
   search,
   onChange,
@@ -22,28 +24,28 @@ export function Catalog({
     (search.category !== "All" ? 1 : 0) +
     (search.size !== "Any" ? 1 : 0) +
     (search.color !== "Any" ? 1 : 0) +
-    (search.maxPrice < 1000000 ? 1 : 0);
+    (search.maxPrice < 100000 ? 1 : 0);
   const reset = () =>
     onChange({
       category: "All",
       size: "Any",
       color: "Any",
-      maxPrice: 1000000,
+      maxPrice: 100000,
       sort: "featured",
     });
+
   return (
     <div className="container catalog-page">
       <div className="page-title">
-        <p className="eyebrow muted">Catalog / The everyday collection</p>
-        <h1>A considered wardrobe.</h1>
+        <p className="eyebrow muted">Red.Line Collection</p>
+        <h1>Leather Jackets.</h1>
         <div className="row catalog-intro">
           <p className="muted">
-            Pieces for the in-between. Simple shapes, tactile details,
-            <br className="desktop-only" /> and a little space for your own
-            interpretation.
+            Clean-cut everyday silhouettes and motorsport racing editions.
+            <br className="desktop-only" /> Cash on delivery across Pakistan.
           </p>
           <span className="eyebrow muted">
-            Index No. 01 / {products.length} pieces
+            Collection / {products.length} jackets
           </span>
         </div>
         <div className="category-chips">
@@ -53,7 +55,7 @@ export function Catalog({
               selected={search.category === category}
               onClick={() => onChange({ category })}
             >
-              {category === "All" ? "All pieces" : category}
+              {category === "All" ? "All jackets" : category}
             </Chip>
           ))}
         </div>
@@ -67,7 +69,9 @@ export function Catalog({
         >
           ☷ Filters {active > 0 && <span>({active})</span>}
         </Button>
-        <span className="small muted">{filtered.length} pieces</span>
+        <span className="small muted">
+          {filtered.length} {filtered.length === 1 ? "jacket" : "jackets"}
+        </span>
         <Select
           id="catalog-sort"
           label="Sort by"
@@ -114,25 +118,22 @@ export function Catalog({
             value={search.maxPrice}
             onChange={(e) => onChange({ maxPrice: Number(e.target.value) })}
           >
-            <option value="1000000">Any price</option>
-            <option value="10000">Up to $100</option>
-            <option value="15000">Up to $150</option>
-            <option value="20000">Up to $200</option>
-            <option value="30000">Up to $300</option>
+            <option value="100000">Any price</option>
+            <option value="7000">Up to Rs. 7,000</option>
+            <option value="8500">Up to Rs. 8,500</option>
+            <option value="12000">Up to Rs. 12,000</option>
           </Select>
         </div>
       )}
       {active > 0 && (
         <div className="active-filters">
-          <span className="eyebrow muted">Your edit</span>
+          <span className="eyebrow muted">Active filters</span>
           <span className="small">
             {[
               search.category !== "All" ? search.category : "",
               search.size !== "Any" ? `Size: ${search.size}` : "",
               search.color !== "Any" ? search.color : "",
-              search.maxPrice < 1000000
-                ? `Up to $${search.maxPrice / 100}`
-                : "",
+              search.maxPrice < 100000 ? `Up to ${money(search.maxPrice)}` : "",
             ]
               .filter(Boolean)
               .join(" / ")}
@@ -154,15 +155,15 @@ export function Catalog({
         </div>
       ) : (
         <div className="empty">
-          <p className="eyebrow">A different combination?</p>
-          <h2>No pieces in this edit.</h2>
-          <p>Try another size, shade, or price to find a new possibility.</p>
+          <p className="eyebrow">No match found</p>
+          <h2>No jackets match these filters.</h2>
+          <p>Clear your filters or try another colour or price range.</p>
           <Button onClick={reset}>Clear filters</Button>
         </div>
       )}
       <p className="catalog-end muted small">
-        {filtered.length} of {products.length} pieces / Illustrative imagery and
-        sample details.
+        Showing {filtered.length} of {products.length} jackets · Cash on
+        delivery across Pakistan.
       </p>
       <QuickView product={quick} onClose={() => setQuick(null)} />
     </div>

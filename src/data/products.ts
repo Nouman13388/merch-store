@@ -1,204 +1,257 @@
-export type ProductImage = {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-};
+import { getMedia } from "./media.ts";
+import type { MediaAsset, MediaKey } from "./media.ts";
+
+export type ProductImage = MediaAsset;
+
 export type Product = {
   id: string;
   slug: string;
   name: string;
-  category: string;
+  category: "Clean Leather" | "Racing";
   price: number;
+  compareAtPrice?: number;
+  inStock: boolean;
+  stockCount?: number;
   colors: string[];
   sizes: string[];
   images: ProductImage[];
   badges: string[];
-  details: string;
   subtitle: string;
+  details: string;
+  features: string[];
 };
-const photo = (
-  name: string,
-  alt: string,
-  width = 900,
-  height = 1200,
-): ProductImage => ({ src: `/images/${name}.jpg`, alt, width, height });
-export const editorialImage = photo(
-  "editorial",
-  "Street-style portrait in a powder-blue coat beside a stone cathedral",
-  1600,
-  2400,
-);
-export const journalImage = photo(
-  "lookbook",
-  "A layered burgundy look in afternoon city light",
-  1600,
-  1067,
-);
-const images = {
-  overshirt: photo(
-    "overshirt",
-    "A warm clay bomber jacket displayed on a wooden hanger",
-  ),
-  trouser: photo(
-    "trouser",
-    "A cropped street-style portrait of denim jeans with stitched patches",
-    900,
-    1350,
-  ),
-  knit: photo("knit", "An ivory knit top on a wooden hanger", 900, 1292),
-  tote: photo(
-    "tote",
-    "A blush-pink shoulder bag with a silver chain on a pale plinth",
-    900,
-    600,
-  ),
-  jacket: photo(
-    "jacket",
-    "A black biker jacket laid flat with its belt and zips",
-  ),
-  shirt: photo(
-    "shirt",
-    "A selection of collared shirts laid on wooden boards",
-    900,
-    600,
-  ),
-  jersey: photo(
-    "jersey",
-    "A white short-sleeve T-shirt worn with dark trousers",
-    900,
-    900,
-  ),
-  linen: photo(
-    "linen",
-    "A sleeveless white top styled with relaxed blue jeans",
-    900,
-    1350,
-  ),
-  shoes: photo(
-    "shoes",
-    "A pair of patterned blue heels against a blue backdrop",
-    900,
-    900,
-  ),
-  objects: photo(
-    "objects",
-    "Blue ceramic plates and bowls on a wooden table",
-    900,
-    600,
-  ),
-};
-const pieces: [
-  string,
-  string,
-  number,
-  keyof typeof images,
-  string[],
-  string[],
-][] = [
-  [
-    "Studio Bomber",
-    "Outerwear",
-    19000,
-    "overshirt",
-    ["Clay", "Ink"],
-    ["S", "M", "L", "XL"],
-  ],
-  [
-    "Studio Denim",
-    "Trousers",
-    14000,
-    "trouser",
-    ["Indigo", "Ink"],
-    ["S", "M", "L", "XL"],
-  ],
-  [
-    "Open-Knit Pullover",
-    "Knitwear",
-    16500,
-    "knit",
-    ["Oat", "Ink"],
-    ["S", "M", "L"],
-  ],
-  [
-    "Sculptural Handbag",
-    "Objects",
-    22000,
-    "tote",
-    ["Rose", "Ink"],
-    ["One Size"],
-  ],
-  [
-    "Belted Biker Jacket",
-    "Outerwear",
-    26000,
-    "jacket",
-    ["Ink"],
-    ["S", "M", "L", "XL"],
-  ],
-  [
-    "Everyday Shirt",
-    "Shirting",
-    12000,
-    "shirt",
-    ["Chalk", "Slate"],
-    ["S", "M", "L", "XL"],
-  ],
-  [
-    "Essential Jersey Tee",
-    "Shirting",
-    5500,
-    "jersey",
-    ["Chalk", "Ink"],
-    ["S", "M", "L", "XL"],
-  ],
-  [
-    "Sleeveless Studio Top",
-    "Shirting",
-    8500,
-    "linen",
-    ["Chalk"],
-    ["S", "M", "L"],
-  ],
-  [
-    "Printed Slingbacks",
-    "Footwear",
-    18000,
-    "shoes",
-    ["Blue"],
-    ["36", "37", "38", "39", "40"],
-  ],
-  ["Table Study / Bowl", "Objects", 4500, "objects", ["Blue"], ["One Size"]],
-  ["Draped Knit Vest", "Knitwear", 12500, "knit", ["Oat"], ["S", "M", "L"]],
-  [
-    "City Denim",
-    "Trousers",
-    15500,
-    "trouser",
-    ["Indigo"],
-    ["S", "M", "L", "XL"],
-  ],
+
+export const editorialImage: ProductImage = getMedia("heroEditorial");
+export const journalImage: ProductImage = getMedia("journalLookbook");
+
+const sizes = ["S", "M", "L", "XL"];
+const cleanFeatures = [
+  "Straight cut with a structured shirt collar",
+  "Full-length metal zip",
+  "Two slanted front welt pockets",
+  "Stitched chest and back panel seams",
+  "Available in sizes S, M, L, and XL",
 ];
-export const products: Product[] = pieces.map(
-  ([name, category, price, image, colors, sizes], index) => ({
-    id: `piece-${index + 1}`,
-    slug: name.toLowerCase().replaceAll(" / ", "-").replaceAll(" ", "-"),
-    name,
-    category,
-    price,
-    colors,
-    sizes,
-    images: [images[image], editorialImage],
-    badges: index < 4 ? ["Studio selection"] : [],
-    subtitle: [
-      "An easy, everyday layer",
-      "A considered silhouette",
-      "Texture in the everyday",
-      "A small study in form",
-    ][index % 4],
+const racingFeatures = [
+  "Full-zip leather bomber with stand collar",
+  "Padded rib panels across the shoulders",
+  "Two side pockets with ribbed cuffs and hem",
+  "Raised RED.LINE embroidery and gauge emblem",
+  "Available in sizes S, M, L, and XL",
+];
+
+type ProductSeed = {
+  id: string;
+  slug: string;
+  name: string;
+  category: Product["category"];
+  price: number;
+  compareAtPrice: number;
+  inStock: boolean;
+  stockCount?: number;
+  colors: string[];
+  media: MediaKey[];
+  subtitle: string;
+  details: string;
+  features: string[];
+};
+
+const catalog: ProductSeed[] = [
+  {
+    id: "rl-burgundy",
+    slug: "burgundy-leather-jacket",
+    name: "Burgundy Leather Jacket",
+    category: "Clean Leather",
+    price: 6500,
+    compareAtPrice: 10000,
+    inStock: true,
+    stockCount: 50,
+    colors: ["Burgundy", "Brown"],
+    media: ["burgundyPrimary", "burgundySecondary"],
+    subtitle: "Deep burgundy finish with contrast metal zip",
     details:
-      "A sample piece from our imaginary wardrobe. Explore the silhouette, choose a shade, and make it part of your demo edit. Photos are illustrative; options and details are fictional.",
-  }),
-);
+      "Deep burgundy leather jacket with a clean shirt collar, contrast metal zip, straight hem and cuffs, and two slanted front pockets.",
+    features: cleanFeatures,
+  },
+  {
+    id: "rl-black",
+    slug: "black-leather-jacket",
+    name: "Black Leather Jacket",
+    category: "Clean Leather",
+    price: 6500,
+    compareAtPrice: 10000,
+    inStock: true,
+    stockCount: 50,
+    colors: ["Black"],
+    media: ["blackPrimary", "blackSecondary"],
+    subtitle: "Quilted inner lining and snap-tab cuffs",
+    details:
+      "Jet black leather jacket with a shirt collar, full-length metal zip, snap tabs at the cuffs, two slanted welt pockets, and a quilted inner lining.",
+    features: [
+      "Structured shirt collar with full-length metal zip",
+      "Snap tabs at the cuffs",
+      "Two slanted front welt pockets",
+      "Quilted inner lining for warmth",
+      "Available in sizes S, M, L, and XL",
+    ],
+  },
+  {
+    id: "rl-forest",
+    slug: "forest-green-leather-jacket",
+    name: "Forest Green Leather Jacket",
+    category: "Clean Leather",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["Green"],
+    media: ["forestPrimary", "heroEditorial"],
+    subtitle: "Dark green leather with tonal stitching",
+    details:
+      "Clean dark green leather jacket with a shirt collar, full-length metal zip, and tonal panel stitching.",
+    features: cleanFeatures,
+  },
+  {
+    id: "rl-espresso",
+    slug: "espresso-leather-jacket",
+    name: "Espresso Leather Jacket",
+    category: "Clean Leather",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["Brown"],
+    media: ["espressoPrimary", "heroEditorial"],
+    subtitle: "Rich dark brown silhouette with metal zip",
+    details:
+      "Clean dark brown espresso leather jacket with a shirt collar, metal zip, and tonal stitching.",
+    features: cleanFeatures,
+  },
+  {
+    id: "rl-cognac",
+    slug: "cognac-leather-jacket",
+    name: "Cognac Leather Jacket",
+    category: "Clean Leather",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["Cognac", "Brown"],
+    media: ["cognacPrimary", "heroEditorial"],
+    subtitle: "Warm tan brown leather with slanted pockets",
+    details:
+      "Clean tan brown cognac leather jacket with a shirt collar, metal zip, and tonal stitching.",
+    features: cleanFeatures,
+  },
+  {
+    id: "rl-classic",
+    slug: "redline-classic-leather-jacket",
+    name: "Red.Line Classic Leather Jacket",
+    category: "Racing",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["Red", "Black"],
+    media: ["classicPrimary", "journalLookbook"],
+    subtitle: "Diagonal racing band & white chest piping",
+    details:
+      "Red leather bomber with a black diagonal band, white piping, gauge emblem on the back, and Red.Line embroidery across the chest.",
+    features: racingFeatures,
+  },
+  {
+    id: "rl-night",
+    slug: "redline-night-leather-jacket",
+    name: "Red.Line Night Leather Jacket",
+    category: "Racing",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["Black", "Red"],
+    media: ["nightPrimary", "journalLookbook"],
+    subtitle: "Black bomber with red yoke lines",
+    details:
+      "Black leather bomber featuring a red yoke, contrast stripe piping, and a large Red.Line gauge emblem across the back.",
+    features: racingFeatures,
+  },
+  {
+    id: "rl-tri",
+    slug: "redline-tri-color-leather-jacket",
+    name: "Red.Line Tri-Color Leather Jacket",
+    category: "Racing",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["Red", "White", "Black"],
+    media: ["triPrimary", "journalLookbook"],
+    subtitle: "Three-tone V-panel motorsport cut",
+    details:
+      "Black, white, and red panels cut in a sharp V front and back, with RED.LINE lettering across the white panel.",
+    features: racingFeatures,
+  },
+  {
+    id: "rl-rider",
+    slug: "redline-rider-leather-jacket",
+    name: "Red.Line Rider Leather Jacket",
+    category: "Racing",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["Black"],
+    media: ["riderPrimary", "journalLookbook"],
+    subtitle: "Contrast V piping & sleeve embroidery",
+    details:
+      "Black leather bomber with contrast orange V piping, gauge emblem on the back, and Red.Line embroidered down both sleeves.",
+    features: racingFeatures,
+  },
+  {
+    id: "rl-storm",
+    slug: "redline-storm-leather-jacket",
+    name: "Red.Line Storm Leather Jacket",
+    category: "Racing",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["White", "Red"],
+    media: ["stormPrimary", "journalLookbook"],
+    subtitle: "White bomber with red & black diagonal slashes",
+    details:
+      "White leather bomber with red and black diagonal slashes at the hem, red piping, and black ribbed trims.",
+    features: racingFeatures,
+  },
+  {
+    id: "rl-grid",
+    slug: "redline-grid-leather-jacket",
+    name: "Red.Line Grid Leather Jacket",
+    category: "Racing",
+    price: 7999,
+    compareAtPrice: 10000,
+    inStock: false,
+    colors: ["Black", "White"],
+    media: ["gridPrimary", "journalLookbook"],
+    subtitle: "Chequered racing band edged in red",
+    details:
+      "Black leather bomber featuring a chequered racing band wrapped around the body and edged in signature Red.Line crimson.",
+    features: racingFeatures,
+  },
+];
+
+export const products: Product[] = catalog.map((item) => ({
+  id: item.id,
+  slug: item.slug,
+  name: item.name,
+  category: item.category,
+  price: item.price,
+  compareAtPrice: item.compareAtPrice,
+  inStock: item.inStock,
+  stockCount: item.stockCount,
+  colors: item.colors,
+  sizes,
+  images: item.media.map(getMedia),
+  badges: [item.inStock ? "In stock" : "Coming soon"],
+  subtitle: item.subtitle,
+  details: item.details,
+  features: item.features,
+}));
+
 export const findProduct = (id: string) =>
   products.find((product) => product.id === id);
+
+export const findProductBySlug = (slug: string) =>
+  products.find((product) => product.slug === slug);

@@ -3,31 +3,32 @@ import { Button } from "../ui/Button";
 import { Image } from "../ui/Image";
 import { products } from "../../data/products";
 import { siteName } from "../../data/site";
+
 export function NotFound() {
   return (
     <>
       <title>{`Page not found | ${siteName}`}</title>
       <section className="container not-found">
-        <p className="eyebrow muted">Error 404 / Page not located</p>
+        <p className="eyebrow muted">Error 404 / Page not found</p>
         <h1>
-          The piece you seek
+          The jacket you seek
           <br />
-          <em>has shifted.</em>
+          <em>isn’t here.</em>
         </h1>
         <p className="muted">
-          The page you were looking for isn’t here.
+          The page you were looking for may have moved.
           <br />
-          Let’s find a new place to begin.
+          Explore our latest leather jackets below.
         </p>
         <div className="confirmation-actions">
           <Link className="button" to="/">
-            Return to the homepage
+            Return to homepage
           </Link>
           <Link className="button secondary" to="/shop">
-            Explore the collection
+            Shop all jackets
           </Link>
           <Link className="text-link" to="/contact">
-            A note to the studio →
+            Contact support →
           </Link>
         </div>
       </section>
@@ -35,47 +36,44 @@ export function NotFound() {
         <div className="container">
           <div className="section-heading">
             <div>
-              <p className="eyebrow muted">A different direction</p>
-              <h2>A few possibilities.</h2>
+              <p className="eyebrow muted">Explore the range</p>
+              <h2>Start from the collection.</h2>
             </div>
             <p className="muted small">
-              New shapes. Familiar layers.
+              Clean cuts and racing colourways.
               <br />
-              Another way into the collection.
+              Cash on delivery across Pakistan.
             </p>
           </div>
           <div className="category-grid">
             {[
               {
-                category: "Outerwear",
-                title: "Outerwear & structure",
+                category: "Clean Leather" as const,
+                title: "Clean Leather",
                 image: products[0].images[0],
               },
               {
-                category: "Knitwear",
-                title: "Knitwear & layers",
-                image: products[2].images[0],
+                category: "Clean Leather" as const,
+                title: "Black Essentials",
+                image: products[1].images[0],
               },
               {
-                category: "Objects",
-                title: "Objects & form",
-                image: products[3].images[0],
+                category: "Racing" as const,
+                title: "Racing Collection",
+                image: products[5].images[0],
               },
             ].map((item) => (
               <Link
-                key={item.category}
+                key={item.title}
                 className="category-card"
                 to="/shop"
-                search={{
-                  category: item.category as
-                    "Outerwear" | "Knitwear" | "Objects",
-                }}
+                search={{ category: item.category }}
               >
                 <Image image={item.image} />
                 <div>
-                  <p className="eyebrow muted">The everyday collection</p>
+                  <p className="eyebrow muted">Red.Line Clothing</p>
                   <h3>{item.title}</h3>
-                  <span className="text-link">Explore the edit →</span>
+                  <span className="text-link">View jackets →</span>
                 </div>
               </Link>
             ))}
@@ -89,21 +87,23 @@ export function NotFound() {
 export function Pending() {
   return (
     <div className="container empty" role="status">
-      <p className="eyebrow muted">One moment</p>
-      <h2>Turning the page…</h2>
+      <div className="shimmer-bar" aria-hidden="true" />
+      <p className="eyebrow muted">Loading</p>
+      <h2>Opening page…</h2>
     </div>
   );
 }
+
 export function RouteError({ reset }: { reset: () => void }) {
   return (
     <div className="container empty" role="alert">
       <title>{`Something went wrong | ${siteName}`}</title>
-      <p className="eyebrow muted">A small interruption</p>
+      <p className="eyebrow muted">Unexpected error</p>
       <h1>Let’s try that again.</h1>
       <p>Something went wrong while opening this page.</p>
       <Button onClick={reset}>Try again</Button>{" "}
       <Link className="button secondary" to="/">
-        Back to the studio
+        Back to homepage
       </Link>
     </div>
   );

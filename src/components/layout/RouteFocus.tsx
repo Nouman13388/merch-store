@@ -1,15 +1,20 @@
-import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { trackPageView } from "../../lib/pixel";
+
 export function RouteFocus() {
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
-  });
-  const previous = useRef(pathname);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const initial = useRef(true);
+
   useEffect(() => {
-    if (previous.current !== pathname) {
-      document.getElementById("main")?.focus({ preventScroll: true });
-      previous.current = pathname;
+    trackPageView(pathname);
+    if (initial.current) {
+      initial.current = false;
+      return;
     }
+    const main = document.getElementById("main");
+    main?.focus({ preventScroll: true });
   }, [pathname]);
+
   return null;
 }

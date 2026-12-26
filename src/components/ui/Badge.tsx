@@ -1,3 +1,9 @@
-export function Badge({ children }: { children: React.ReactNode }) {
-  return <span className="badge">{children}</span>;
+export function Badge({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <span className={`badge ${className}`.trim()}>{children}</span>;
 }

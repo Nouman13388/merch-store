@@ -1,5 +1,5 @@
 {
-  "name": "maison-demo",
+  "name": "redline-clothing",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,12 +8,19 @@
     "preview": "vite preview --port 3000",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "db:migrate:local": "wrangler d1 migrations apply redline-orders --local",
+    "db:migrate:remote": "wrangler d1 migrations apply redline-orders --remote",
+    "db:seed:admin": "node --experimental-strip-types scripts/seed-admin.mjs",
+    "cf-typegen": "wrangler types",
     "deploy": "npm run build && wrangler deploy",
     "test:http": "node --experimental-strip-types scripts/qa-http.mjs"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.169.5",
+    "better-auth": "1.7.32",
+    "kysely": "0.29.10",
+    "kysely-d1": "0.4.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "zod": "4.6.7"

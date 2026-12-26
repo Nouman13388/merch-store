@@ -138,5 +138,6 @@ dist
 .wrangler/
 .tanstack/
 .dev.vars*
+!.dev.vars.example
 design/*.png
 .qa/

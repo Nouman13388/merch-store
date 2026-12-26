@@ -4,6 +4,7 @@ import { money } from "../../lib/money";
 import { Image } from "./Image";
 import { Badge } from "./Badge";
 import { Icon } from "./Icon";
+
 export function ProductCard({
   product,
   onQuickView,
@@ -19,7 +20,11 @@ export function ProductCard({
         className="product-image"
       >
         <Image image={product.images[0]} />
-        {product.badges[0] && <Badge>{product.badges[0]}</Badge>}
+        {product.badges[0] && (
+          <Badge className={product.inStock ? "badge-stock" : ""}>
+            {product.badges[0]}
+          </Badge>
+        )}
       </Link>
       {onQuickView && (
         <button
@@ -37,12 +42,21 @@ export function ProductCard({
               {product.name}
             </Link>
           </h3>
-          <span>{money(product.price)}</span>
+          <span className="price-group">
+            {product.compareAtPrice && product.compareAtPrice > product.price && (
+              <s className="compare-price" aria-label={`Regular price ${money(product.compareAtPrice)}`}>
+                {money(product.compareAtPrice)}
+              </s>
+            )}
+            <span>{money(product.price)}</span>
+          </span>
         </div>
         <p>{product.subtitle}</p>
         <div className="row">
           <span className="eyebrow">{product.category}</span>
-          <span className="muted small">{product.colors.length} shades</span>
+          <span className="muted small">
+            {product.inStock ? "Ready to ship" : "Coming soon"}
+          </span>
         </div>
       </div>
     </article>

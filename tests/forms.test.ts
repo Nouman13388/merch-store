@@ -4,41 +4,44 @@ import {
   checkoutSchema,
   emptyCheckout,
 } from "../src/features/checkout/schema.ts";
+import {
+  buildOrderItems,
+  generateOrderReference,
+  orderStatusSchema,
+} from "../src/features/checkout/orderModel.ts";
 import { contactSchema } from "../src/features/contact/schema.ts";
-import { submitOrder } from "../src/features/checkout/submitOrder.ts";
+
 const values = {
-  email: "demo@example.com",
-  firstName: "Demo",
-  lastName: "Visitor",
-  address: "Fictional demo address",
-  apartment: "",
-  city: "Demo city",
-  region: "Demo region",
-  postalCode: "00000",
-  country: "Pakistan",
+  fullName: "Ali Khan",
+  phone: "0300 1234567",
+  email: "ali@example.com",
+  city: "Lahore",
+  address: "House 12, Street 4, DHA Phase 5",
+  website: "",
 };
-test("checkout validates required fields, email, bounds, and excludes card fields", () => {
+
+test("COD checkout validates Pakistani phone, optional email, honeypot, and rejects card fields", () => {
   assert.equal(checkoutSchema.safeParse(emptyCheckout).success, false);
   assert.equal(checkoutSchema.safeParse(values).success, true);
+  assert.equal(checkoutSchema.safeParse({ ...values, email: "" }).success, true);
   for (const value of [
-    { ...values, email: "invalid" },
-    { ...values, city: "  " },
-    { ...values, firstName: "a".repeat(81) },
-    { ...values, cardNumber: "test" },
+    { ...values, phone: "12345" },
+    { ...values, email: "not-an-email" },
+    { ...values, city: " " },
+    { ...values, address: "short" },
+    { ...values, website: "https://spam.bot" },
+    { ...values, cardNumber: "4242" },
     { ...values, cvv: "123" },
   ])
     assert.equal(checkoutSchema.safeParse(value).success, false);
-  assert.equal(
-    checkoutSchema.parse({ ...values, firstName: " Demo " }).firstName,
-    "Demo",
-  );
 });
+
 test("contact validates trimmed text, email, subject and message boundaries", () => {
   const contact = {
-    name: "Demo",
-    email: "demo@example.com",
-    subject: "A note about the demo",
-    message: "This is a fictional demonstration message.",
+    name: "Ali",
+    email: "ali@example.com",
+    subject: "Sizing & measurements",
+    message: "Please share chest size for L in Burgundy jacket.",
   };
   assert.equal(contactSchema.safeParse(contact).success, true);
   for (const value of [
@@ -51,26 +54,27 @@ test("contact validates trimmed text, email, subject and message boundaries", ()
   ])
     assert.equal(contactSchema.safeParse(value).success, false);
 });
-test("order seam returns only product choices and totals without network or PII", async () => {
-  const original = globalThis.fetch;
-  let calls = 0;
-  globalThis.fetch = async () => {
-    calls++;
-    throw Error("Network is forbidden");
+
+test("server order builder computes authoritative PKR totals and order statuses", () => {
+  const line = {
+    productId: "rl-burgundy",
+    color: "Burgundy",
+    size: "L",
+    qty: 2,
   };
-  try {
-    const line = { productId: "piece-1", color: "Clay", size: "M", qty: 2 };
-    const result = await submitOrder(values, [line]);
-    assert.equal(result.total, 38000);
-    assert.deepEqual(result.lines, [line]);
-    assert.match(result.reference, /^DEMO-/);
-    for (const key of Object.keys(values))
-      assert.equal(Object.hasOwn(result, key), false);
-    assert.equal(JSON.stringify(result).includes(values.email), false);
-    assert.equal(calls, 0);
-    await assert.rejects(() => submitOrder(values, []));
-    await assert.rejects(() => submitOrder(values, [{ ...line, qty: 100 }]));
-  } finally {
-    globalThis.fetch = original;
-  }
+  const built = buildOrderItems([line]);
+  assert.equal(built.subtotal, 13000);
+  assert.equal(built.items[0].unitPrice, 6500);
+  assert.equal(built.items[0].productName, "Burgundy Leather Jacket");
+  assert.match(generateOrderReference(), /^RL-[A-Z0-9]{6}$/);
+
+  assert.throws(() => buildOrderItems([]));
+  assert.throws(() => buildOrderItems([{ ...line, qty: 100 }]));
+  assert.throws(() =>
+    buildOrderItems([{ ...line, productId: "non-existent" }]),
+  );
+
+  assert.equal(orderStatusSchema.safeParse("pending").success, true);
+  assert.equal(orderStatusSchema.safeParse("confirmed").success, true);
+  assert.equal(orderStatusSchema.safeParse("hacked").success, false);
 });

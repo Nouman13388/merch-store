@@ -1,15 +1,18 @@
 import { useEffect, useId, useRef } from "react";
 import { Icon } from "./Icon";
+
 export function Dialog({
   open,
   onClose,
   title,
+  eyebrow,
   children,
   className = "",
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  eyebrow?: string;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -46,7 +49,7 @@ export function Dialog({
       <div className="dialog-content">
         <div className="dialog-header">
           <div>
-            <p className="eyebrow muted">The everyday collection</p>
+            {eyebrow && <p className="eyebrow muted">{eyebrow}</p>}
             <h2 id={id}>{title}</h2>
           </div>
           <button

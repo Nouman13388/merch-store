@@ -1,29 +1,28 @@
+import { paymentCopy, returnsCopy, shippingCopy } from "../../data/site";
+
 export function PaymentPlaceholder() {
   return (
     <section className="checkout-section">
-      <p className="eyebrow muted">03 / A design preview</p>
-      <h2>Payment placeholder</h2>
+      <p className="eyebrow muted">03 / Payment method</p>
+      <h2>{paymentCopy}</h2>
       <div className="demo-notice">
         <span className="notice-symbol" aria-hidden="true">
-          ◈
+          ✓
         </span>
         <div>
-          <strong>Demo checkout: no payment is taken.</strong>
+          <strong>Pay in cash when your parcel arrives.</strong>
           <p className="muted">
-            This is a non-functional payment placeholder. Card details are never
-            requested. Your fictional contact and shipping details stay in
-            memory and are cleared on completion.
+            No card number, PIN, or advance transfer is requested here. After
+            you submit your order, our team will contact you to confirm your
+            size, address, and delivery fee before shipping.
           </p>
         </div>
       </div>
-      <div
-        className="mock-payment"
-        aria-label="Mock payment display, no card information accepted"
-      >
-        <span className="eyebrow muted">Demo payment</span>
-        <span className="serif">A preview. Nothing to pay.</span>
+      <div className="mock-payment" aria-label="Cash on Delivery payment summary">
+        <span className="eyebrow muted">Selected payment</span>
+        <span className="serif">Cash on Delivery (PKR)</span>
         <span className="small muted">
-          No card fields / No payment processor
+          {shippingCopy} · {returnsCopy}
         </span>
       </div>
     </section>

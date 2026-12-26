@@ -5,29 +5,27 @@ import {
   filterProducts,
   searchSchema,
 } from "../src/features/catalog/search.ts";
-test("filters intersect category, size, color and integer price", () => {
+
+test("filters intersect category, size, color and integer PKR price", () => {
   const search = searchSchema.parse({
-    category: "Shirting",
+    category: "Clean Leather",
     size: "M",
-    color: "Chalk",
-    maxPrice: "10000",
+    color: "Black",
+    maxPrice: "7000",
   });
   const result = filterProducts(products, search);
-  assert.ok(result.length > 0);
-  for (const p of result) {
-    assert.equal(p.category, "Shirting");
-    assert.ok(p.sizes.includes("M"));
-    assert.ok(p.colors.includes("Chalk"));
-    assert.ok(p.price <= 10000);
-  }
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, "rl-black");
+
   assert.equal(
     filterProducts(
       products,
-      searchSchema.parse({ category: "Objects", size: "XL" }),
+      searchSchema.parse({ category: "Racing", color: "Green" }),
     ).length,
     0,
   );
 });
+
 test("sort preserves input and invalid URL parameters recover safely", () => {
   const original = products.map((p) => p.id);
   const low = filterProducts(
@@ -51,5 +49,5 @@ test("sort preserves input and invalid URL parameters recover safely", () => {
   });
   assert.equal(defaults.category, "All");
   assert.equal(defaults.sort, "featured");
-  assert.equal(defaults.maxPrice, 1000000);
+  assert.equal(defaults.maxPrice, 100000);
 });

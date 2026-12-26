@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { money } from "../src/lib/money.ts";
-test("prices use integer cents with optional fractions", () => {
-  assert.equal(money(0), "$0");
-  assert.equal(money(12500), "$125");
-  assert.equal(money(12345), "$123.45");
-  assert.equal(money(-199), "-$1.99");
+
+test("prices format integer PKR values safely", () => {
+  assert.equal(money(0), "Rs. 0");
+  assert.equal(money(6500), "Rs. 6,500");
+  assert.equal(money(7999), "Rs. 7,999");
+  assert.equal(money(-500), "-Rs. 500");
   assert.throws(() => money(NaN));
-  assert.throws(() => money(1.2));
+  assert.throws(() => money(1.5));
 });

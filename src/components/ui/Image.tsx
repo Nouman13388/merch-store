@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import type { ProductImage } from "../../data/products";
+
 export function Image({
   image,
   eager = false,
@@ -8,8 +10,21 @@ export function Image({
   eager?: boolean;
   className?: string;
 }) {
+  const [loaded, setLoaded] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [image.src]);
+
   return (
     <img
+      ref={ref}
       src={image.src}
       alt={image.alt}
       width={image.width}
@@ -17,7 +32,9 @@ export function Image({
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       fetchPriority={eager ? "high" : undefined}
-      className={className}
+      onLoad={() => setLoaded(true)}
+      onError={() => setLoaded(true)}
+      className={`img-shimmer ${loaded ? "is-loaded" : ""} ${className}`.trim()}
     />
   );
 }

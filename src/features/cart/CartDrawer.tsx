@@ -4,12 +4,20 @@ import { Icon } from "../../components/ui/Icon";
 import { money } from "../../lib/money";
 import { CartItems } from "./CartItems";
 import { useCart } from "./CartProvider";
+
 export function CartDrawer() {
   const { open, setOpen, lines, subtotal, count } = useCart();
   const close = () => setOpen(false);
   return (
-    <Drawer open={open} onClose={close} title={`Your bag (${count})`}>
-      <p className="muted small">A personal edit, one piece at a time.</p>
+    <Drawer
+      open={open}
+      onClose={close}
+      eyebrow="Cash on Delivery"
+      title={`Your bag (${count})`}
+    >
+      <p className="muted small">
+        Delivery across Pakistan in 4 to 5 days. Pay in cash on arrival.
+      </p>
       {lines.length ? (
         <>
           <CartItems onNavigate={close} />
@@ -18,22 +26,24 @@ export function CartDrawer() {
               <span>Subtotal</span>
               <span className="serif">{money(subtotal)}</span>
             </div>
-            <p className="muted small">Placeholder prices / No real orders</p>
-            <Link className="button full-width" to="/cart" onClick={close}>
-              Review your bag <Icon name="arrow" />
+            <p className="muted small">
+              Delivery charge confirmed before dispatch
+            </p>
+            <Link className="button full-width" to="/checkout" onClick={close}>
+              Proceed to COD checkout <Icon name="arrow" />
             </Link>
-            <button className="text-link" onClick={close}>
-              Continue exploring
-            </button>
+            <Link className="text-link" to="/cart" onClick={close}>
+              Review full bag
+            </Link>
           </div>
         </>
       ) : (
         <div className="empty">
           <Icon name="bag" />
-          <h3>A little room for something good.</h3>
-          <p>Your bag is waiting for your first piece.</p>
+          <h3>Your bag is empty.</h3>
+          <p>Choose your leather jacket and size to get started.</p>
           <Link to="/shop" className="button" onClick={close}>
-            Explore the collection
+            Shop jackets
           </Link>
         </div>
       )}

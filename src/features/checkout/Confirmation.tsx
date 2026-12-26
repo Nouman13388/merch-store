@@ -1,28 +1,40 @@
 import { Link } from "@tanstack/react-router";
 import { useOrder } from "./OrderProvider";
 import { findProduct } from "../../data/products";
+import { whatsappDisplay, whatsappUrl } from "../../data/site";
 import { Image } from "../../components/ui/Image";
 import { money } from "../../lib/money";
 import { lineKey } from "../cart/model";
+
 export function Confirmation() {
   const { receipt } = useOrder();
+
+  const waHref = receipt
+    ? whatsappUrl(
+        `Salam Red.Line! I just submitted COD order ${receipt.reference} (${money(receipt.total)}). Please confirm delivery.`,
+      )
+    : whatsappUrl();
+
   return (
     <div className="container confirmation-page">
       <div className="confirmation-heading">
         <p className="eyebrow muted">
-          01 / Bag <span>—</span> 02 / Details <span>—</span> 03 / Confirmation
+          01 / Bag <span>—</span> 02 / Delivery details <span>—</span> 03 /
+          Order received
         </p>
         <div className="confirmation-check" aria-hidden="true">
           ✓
         </div>
-        <p className="eyebrow muted">A small exercise in everyday style</p>
+        <p className="eyebrow muted">
+          {receipt ? "Pending confirmation" : "Order confirmation"}
+        </p>
         <h1>
-          {receipt ? "Demo order placed." : "A preview of a good ending."}
+          {receipt ? "Order received." : "No recent order in this session."}
         </h1>
         <p className="muted">
           {receipt
-            ? "Your imaginary edit is complete. Thanks for exploring with us."
-            : "Complete a demo checkout to see your selected pieces here."}
+            ? "Thank you for ordering with Red.Line Clothing. Our team will review your details and contact you by phone or WhatsApp to confirm your order and delivery charge before dispatch."
+            : "Place a Cash on Delivery order from the shop to view your order summary here."}
         </p>
       </div>
       <div className="demo-notice">
@@ -30,10 +42,11 @@ export function Confirmation() {
           i
         </span>
         <div>
-          <strong>Demo store: no real orders.</strong>
+          <strong>Next step: Phone / WhatsApp verification.</strong>
           <p className="muted">
-            Nothing was sent and no payment was taken. No email or shipment will
-            follow. Contact and shipping details are cleared on completion.
+            Submitting an order does not dispatch it immediately. Once we
+            confirm your size, address, and delivery fee with you, delivery
+            takes 4 to 5 days across Pakistan.
           </p>
         </div>
       </div>
@@ -41,23 +54,26 @@ export function Confirmation() {
         <>
           <div className="receipt-meta">
             <div>
-              <span className="eyebrow muted">Reference</span>
+              <span className="eyebrow muted">Order ID</span>
               <p>{receipt.reference}</p>
             </div>
             <div>
               <span className="eyebrow muted">Payment</span>
-              <p>None taken</p>
+              <p>Cash on Delivery</p>
             </div>
             <div>
               <span className="eyebrow muted">Status</span>
-              <p className="success-text">Demo complete</p>
+              <p className="status-pending-text">Pending confirmation</p>
             </div>
           </div>
           <section className="receipt-summary">
             <div className="row">
-              <h2>Your edit</h2>
+              <h2>Your items</h2>
               <span className="eyebrow muted">
-                {receipt.lines.reduce((n, l) => n + l.qty, 0)} pieces
+                {receipt.lines.reduce((n, l) => n + l.qty, 0)}{" "}
+                {receipt.lines.reduce((n, l) => n + l.qty, 0) === 1
+                  ? "jacket"
+                  : "jackets"}
               </span>
             </div>
             {receipt.lines.map((line) => {
@@ -69,7 +85,7 @@ export function Confirmation() {
                     <p className="eyebrow muted">{p.category}</p>
                     <h3>{p.name}</h3>
                     <p className="small muted">
-                      {line.color} / {line.size} / Qty {line.qty}
+                      {line.color} / Size {line.size} / Qty {line.qty}
                     </p>
                   </div>
                   <span>{money(p.price * line.qty)}</span>
@@ -77,22 +93,30 @@ export function Confirmation() {
               );
             })}
             <div className="summary-total row">
-              <span className="serif">Simulated total</span>
+              <span className="serif">Merchandise subtotal</span>
               <span className="serif">{money(receipt.total)}</span>
             </div>
             <p className="small muted">
-              This summary exists only in this session. Refreshing clears it.
+              Delivery charge is confirmed before shipping. Keep your order ID{" "}
+              <strong>{receipt.reference}</strong> for reference.
             </p>
           </section>
         </>
       )}
       <div className="confirmation-actions">
         <Link className="button" to="/shop">
-          Continue exploring →
+          Continue shopping →
         </Link>
-        <Link className="button secondary" to="/about">
-          A note from the studio
-        </Link>
+        {receipt && (
+          <a
+            className="button secondary"
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Message WhatsApp ({whatsappDisplay})
+          </a>
+        )}
       </div>
     </div>
   );

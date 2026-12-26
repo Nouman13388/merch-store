@@ -61,7 +61,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const add = (line: CartLine) => {
     dispatch({ type: "add", line });
     setMessage((previous) => ({
-      text: "Your edit has been added to the bag.",
+      text: "Added to your bag.",
       id: previous.id + 1,
     }));
   };

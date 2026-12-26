@@ -3,22 +3,29 @@ import { Link } from "@tanstack/react-router";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { Button } from "../../components/ui/Button";
+import { whatsappDisplay, whatsappUrl } from "../../data/site";
 import { contactSchema } from "./schema";
 import { formErrors, focusFirstError } from "../../lib/formErrors";
 import { ContactFAQ } from "./ContactFAQ";
+
 const empty = { name: "", email: "", subject: "", message: "" };
+
 export function Contact() {
   const [values, setValues] = useState({ ...empty });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
+  const [waHref, setWaHref] = useState("");
   const [ready, setReady] = useState(false);
+
   useEffect(() => {
     setReady(true);
   }, []);
+
   const change = (key: keyof typeof empty, value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
     setErrors((e) => ({ ...e, [key]: "" }));
   };
+
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = contactSchema.safeParse(values);
@@ -28,6 +35,8 @@ export function Contact() {
       focusFirstError(next, "contact");
       return;
     }
+    const text = `Salam Red.Line! (${result.data.subject})\nName: ${result.data.name}\nEmail: ${result.data.email}\n\n${result.data.message}`;
+    setWaHref(whatsappUrl(text));
     setValues({ ...empty });
     setErrors({});
     setDone(true);
@@ -35,13 +44,15 @@ export function Contact() {
       document.getElementById("contact-success")?.focus(),
     );
   }
+
   return (
     <div className="container contact-page">
       <div className="page-title">
-        <p className="eyebrow muted">The conversation continues</p>
-        <h1>A note to the studio.</h1>
+        <p className="eyebrow muted">Customer support</p>
+        <h1>Contact Red.Line.</h1>
         <p className="muted">
-          Questions, ideas, or a little curiosity. There’s room for all of it.
+          Questions about sizing, measurements, or an existing order? Reach us
+          directly on WhatsApp ({whatsappDisplay}) or compose a message below.
         </p>
       </div>
       <div className="contact-grid">
@@ -55,12 +66,21 @@ export function Contact() {
             <span className="confirmation-check" aria-hidden="true">
               ✓
             </span>
-            <h2>A note, tried and tested.</h2>
+            <h2>Message ready to send.</h2>
             <p className="muted">
-              You’ve reached the demo success state. Nothing was sent, and your
-              form details have been cleared.
+              Open WhatsApp below to send your pre-filled message directly to
+              our team for the fastest reply.
             </p>
+            <a
+              className="button"
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Send on WhatsApp →
+            </a>
             <Button
+              secondary
               onClick={() => {
                 setDone(false);
                 requestAnimationFrame(() =>
@@ -68,27 +88,24 @@ export function Contact() {
                 );
               }}
             >
-              Try another note
+              Write another message
             </Button>
             <Link className="text-link" to="/shop">
-              Back to the collection ↗
+              Back to jackets ↗
             </Link>
           </section>
         ) : (
           <form
             className="contact-form stack"
             noValidate
-            autoComplete="off"
             onSubmit={submit}
           >
-            <p className="eyebrow muted">
-              Demo form / Please use fictional details
-            </p>
+            <p className="eyebrow muted">Quick inquiry</p>
             <Input
               id="contact-name"
               label="Name"
               required
-              autoComplete="off"
+              autoComplete="name"
               maxLength={100}
               value={values.name}
               error={errors.name}
@@ -99,7 +116,7 @@ export function Contact() {
               label="Email address"
               required
               type="email"
-              autoComplete="off"
+              autoComplete="email"
               maxLength={254}
               value={values.email}
               error={errors.email}
@@ -129,7 +146,7 @@ export function Contact() {
               )}
             </div>
             <div className="field">
-              <label htmlFor="contact-message">Your note</label>
+              <label htmlFor="contact-message">Your message</label>
               <textarea
                 id="contact-message"
                 required
@@ -149,12 +166,8 @@ export function Contact() {
               )}
             </div>
             <Button type="submit" disabled={!ready}>
-              Try the demo form →
+              Continue to WhatsApp →
             </Button>
-            <p className="small muted">
-              Nothing is sent anywhere. Your note stays in memory until
-              completion or navigation away.
-            </p>
           </form>
         )}
         <ContactFAQ />

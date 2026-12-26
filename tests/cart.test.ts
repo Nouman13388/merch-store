@@ -6,11 +6,18 @@ import {
   lineKey,
   cartSubtotal,
 } from "../src/features/cart/model.ts";
-const line = { productId: "piece-1", size: "M", color: "Clay", qty: 2 };
-test("add merges matching choices but separates variants and clamps quantity", () => {
+
+const line = {
+  productId: "rl-burgundy",
+  size: "M",
+  color: "Burgundy",
+  qty: 2,
+};
+
+test("add merges matching choices, separates variants, and clamps quantity", () => {
   const state = cartReducer([], { type: "add", line });
   assert.deepEqual(state, [line]);
-  assert.equal(cartSubtotal(state), 38000);
+  assert.equal(cartSubtotal(state), 13000);
   const merged = cartReducer(state, {
     type: "add",
     line: { ...line, qty: 99 },
@@ -27,6 +34,7 @@ test("add merges matching choices but separates variants and clamps quantity", (
     state,
   );
 });
+
 test("quantity, remove and clear are immutable and bounded", () => {
   const state = [line];
   assert.equal(
@@ -47,6 +55,7 @@ test("quantity, remove and clear are immutable and bounded", () => {
   );
   assert.deepEqual(cartReducer(state, { type: "clear" }), []);
 });
+
 test("restore rejects corrupt, oversized, unknown and PII-bearing input", () => {
   assert.deepEqual(restoreCart(JSON.stringify([line])), [line]);
   for (const bad of [
@@ -58,7 +67,7 @@ test("restore rejects corrupt, oversized, unknown and PII-bearing input", () => 
     JSON.stringify([line, line]),
     JSON.stringify([{ ...line, email: "sample@example.com" }]),
     JSON.stringify([{ ...line, productId: "missing" }]),
-    JSON.stringify([{ ...line, color: "Red" }]),
+    JSON.stringify([{ ...line, color: "White" }]),
     JSON.stringify([{ ...line, qty: 100 }]),
     JSON.stringify([{ ...line, qty: "2" }]),
     JSON.stringify([{ ...line, qty: -1 }]),

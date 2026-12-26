@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { findProduct } from "../../data/products.ts";
-export const cartKey = "maison-cart";
+
+export const cartKey = "redline-cart";
 export const maxCartLines = 50;
+
 export const lineSchema = z
   .object({
     productId: z.string().max(40),
@@ -18,9 +20,12 @@ export const lineSchema = z
       product.colors.includes(line.color)
     );
   }, "Unknown product option");
+
 export type CartLine = z.infer<typeof lineSchema>;
+
 export const lineKey = (line: Pick<CartLine, "productId" | "size" | "color">) =>
   `${line.productId}:${line.size}:${line.color}`;
+
 export function restoreCart(raw: string | null): CartLine[] {
   if (!raw || raw.length > 16000) return [];
   try {
@@ -34,12 +39,14 @@ export function restoreCart(raw: string | null): CartLine[] {
     return [];
   }
 }
+
 export type CartAction =
   | { type: "add"; line: CartLine }
   | { type: "set"; key: string; qty: number }
   | { type: "remove"; key: string }
   | { type: "restore"; lines: CartLine[] }
   | { type: "clear" };
+
 export function cartReducer(state: CartLine[], action: CartAction): CartLine[] {
   switch (action.type) {
     case "clear":
@@ -68,6 +75,7 @@ export function cartReducer(state: CartLine[], action: CartAction): CartLine[] {
     }
   }
 }
+
 export const cartSubtotal = (lines: CartLine[]) =>
   lines.reduce(
     (total, line) =>

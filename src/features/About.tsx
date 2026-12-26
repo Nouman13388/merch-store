@@ -2,54 +2,53 @@ import { Link } from "@tanstack/react-router";
 import { Image } from "../components/ui/Image";
 import { journalImage, products } from "../data/products";
 import { studioPrinciples } from "../data/studio";
-import { siteName } from "../data/site";
+import { paymentCopy, returnsCopy, shippingCopy, siteName } from "../data/site";
+
 export function About() {
   return (
     <>
       <div className="container">
         <div className="about-heading">
           <div>
-            <p className="eyebrow muted">An editorial point of view</p>
+            <p className="eyebrow muted">About {siteName}</p>
             <h1>
-              A study in form,
+              Structured leather,
               <br />
-              <em>restraint</em>, and the everyday.
+              <em>sharp lines</em>, and everyday wear.
             </h1>
           </div>
           <div>
             <p className="muted">
-              {siteName} is an imaginary label with a simple idea: finding a
-              little more possibility in the things we reach for every day.
+              {siteName} builds clean-cut and motorsport-inspired leather
+              jackets designed for bold everyday presence across Pakistan.
             </p>
             <span className="eyebrow muted">
-              The studio / A fictional collection
+              Clean Leather / Racing Editions
             </span>
           </div>
         </div>
         <div className="about-mosaic">
           <figure className="mosaic-main">
-            <Image image={products[5].images[0]} eager />
+            <Image image={products[0].images[0]} eager />
             <figcaption>
-              <span className="eyebrow">
-                Fig. 01 / A wardrobe in conversation
-              </span>
+              <span className="eyebrow">01 / Clean Leather Collection</span>
               <p className="muted">
-                A study in familiar shapes and unexpected pairings. Imagery is
-                illustrative.
+                Shirt collars, metal zips, and structured silhouettes in
+                Burgundy and Jet Black.
               </p>
             </figcaption>
           </figure>
           <div>
             <figure>
-              <Image image={products[2].images[0]} />
+              <Image image={products[1].images[0]} />
               <figcaption className="eyebrow muted">
-                Fig. 02 / A closer look at texture
+                02 / Quilted lining &amp; snap cuffs
               </figcaption>
             </figure>
             <figure>
-              <Image image={products[9].images[0]} />
+              <Image image={products[5].images[0]} />
               <figcaption className="eyebrow muted">
-                Fig. 03 / Objects in the everyday
+                03 / Motorsport Racing Collection
               </figcaption>
             </figure>
           </div>
@@ -58,27 +57,27 @@ export function About() {
       <section className="about-discipline">
         <div className="container">
           <div>
-            <p className="eyebrow muted">The idea</p>
+            <p className="eyebrow muted">Our craft</p>
             <h2>
-              A little less noise.
-              <br />A little more possibility.
+              Built for presence.
+              <br />
+              Made to order with confidence.
             </h2>
           </div>
           <div>
             <p className="muted">
-              A familiar jacket. The shape of a sleeve. The way one shade sits
-              beside another. This studio is a small exploration of those
-              everyday details.
+              Whether you prefer understated clean leather or contrast racing
+              stripes, each Red.Line jacket is cut for balanced shoulder drape,
+              durable zips, and effortless layering over tees or hoodies.
             </p>
             <p className="muted">
-              Every piece, price, and option is a sample. Explore freely,
-              combine a few things, and discover the kind of edit that feels
-              like yours.
+              Every order is verified directly with you before shipping—no
+              online card details required, and full Cash on Delivery nationwide.
             </p>
             <div className="about-study-notes">
-              <span>01 / Look closer</span>
-              <span>02 / Try a pairing</span>
-              <span>03 / Make it yours</span>
+              <span>01 / Nationwide delivery</span>
+              <span>02 / Confirmed by phone</span>
+              <span>03 / Pay in cash</span>
             </div>
           </div>
         </div>
@@ -86,13 +85,13 @@ export function About() {
       <section className="container section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow muted">A few guiding thoughts</p>
-            <h2>The architecture of an edit.</h2>
+            <p className="eyebrow muted">Why Red.Line</p>
+            <h2>Simple standards, kept consistently.</h2>
           </div>
           <p className="muted small">
-            Nothing to get right.
+            {shippingCopy}.
             <br />
-            Just a little room to explore.
+            {returnsCopy}.
           </p>
         </div>
         <div className="principle-grid">
@@ -113,40 +112,40 @@ export function About() {
           </span>
           <h2>
             <em>
-              Style is a conversation between the things you choose and the way
-              you make them your own.
+              A great leather jacket doesn’t ask for attention—it commands it
+              the moment you walk in.
             </em>
           </h2>
-          <p className="eyebrow">A note from {siteName}</p>
+          <p className="eyebrow">{siteName}</p>
         </div>
       </section>
       <section className="container section">
         <div className="about-process">
           <Image image={journalImage} />
           <div>
-            <p className="eyebrow muted">The everyday, looked at differently</p>
-            <h2>You supply the point of view.</h2>
+            <p className="eyebrow muted">The Racing Collection</p>
+            <h2>Six motorsport designs in leather.</h2>
             <p className="muted">
-              An imaginary collection, made for a real moment of curiosity.
+              Signature gauge emblems, V-panel cuts, and diagonal stripes built
+              around Red.Line crimson, jet black, and crisp white.
             </p>
           </div>
         </div>
         <div className="about-callout">
           <div>
-            <p className="eyebrow muted">A transparent demo</p>
-            <h2>Only the essentials.</h2>
+            <p className="eyebrow muted">{paymentCopy}</p>
+            <h2>Order with zero risk.</h2>
             <p className="muted">
-              This browser remembers your chosen theme and bag selections. Form
-              details stay in memory. There are no accounts, payments,
-              analytics, or real orders.
+              {shippingCopy}. We confirm your size, address, and delivery charge
+              before dispatch, and you pay in cash when the parcel arrives.
             </p>
           </div>
           <div className="hero-actions">
             <Link className="button" to="/shop">
-              Explore the collection →
+              Shop the jackets →
             </Link>
             <Link className="button secondary" to="/contact">
-              A note to the studio
+              Contact &amp; sizing help
             </Link>
           </div>
         </div>

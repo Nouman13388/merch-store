@@ -1,7 +1,7 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
-import { ThemeSelector } from "../features/theme/ThemeSelector";
-import { themeScript } from "../features/theme/themes";
 import { siteDescription } from "../data/site";
+import { faviconHref } from "../components/ui/BrandLogo";
+import { organizationJsonLd } from "../lib/meta";
 import css from "../styles/base.css?url";
 import { RouteFocus } from "../components/layout/RouteFocus";
 import { NotFound } from "../components/layout/RouteStates";
@@ -10,24 +10,35 @@ import { Header } from "../components/layout/Header";
 import { Footer } from "../components/layout/Footer";
 import { CartProvider } from "../features/cart/CartProvider";
 import { CartDrawer } from "../features/cart/CartDrawer";
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "description", content: siteDescription },
+      { name: "theme-color", content: "#c8102e" },
     ],
-    links: [{ rel: "stylesheet", href: css }],
+    links: [
+      { rel: "icon", href: faviconHref },
+      { rel: "stylesheet", href: css },
+    ],
   }),
   shellComponent: Document,
   notFoundComponent: NotFound,
 });
+
 function Document({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light-studio" suppressHydrationWarning>
+    <html lang="en" data-theme="redline">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <HeadContent />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd()),
+          }}
+        />
       </head>
       <body>
         <a href="#main" className="skip-link">
@@ -44,7 +55,6 @@ function Document({ children }: { children: React.ReactNode }) {
             <CartDrawer />
           </OrderProvider>
         </CartProvider>
-        <ThemeSelector />
         <Scripts />
       </body>
     </html>

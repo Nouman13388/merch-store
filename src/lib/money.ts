@@ -1,11 +1,14 @@
 const formatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
-export const money = (cents: number) => {
-  if (!Number.isSafeInteger(cents))
-    throw new TypeError("Money must be safe integer cents");
-  return formatter.format(cents / 100);
+
+/**
+ * Formats integer Pakistani Rupees (PKR), e.g. 6500 -> "Rs. 6,500".
+ */
+export const money = (amount: number): string => {
+  if (!Number.isSafeInteger(amount)) {
+    throw new TypeError("Money must be a safe integer in PKR");
+  }
+  const sign = amount < 0 ? "-" : "";
+  return `${sign}Rs. ${formatter.format(Math.abs(amount))}`;
 };

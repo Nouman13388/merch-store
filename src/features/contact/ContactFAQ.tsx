@@ -1,22 +1,49 @@
 import { Accordion } from "../../components/ui/Accordion";
-import { demoQuestions } from "../../data/studio";
+import { storeQuestions } from "../../data/studio";
+import {
+  instagramHandle,
+  instagramUrl,
+  whatsappDisplay,
+  whatsappUrl,
+} from "../../data/site";
+
 export function ContactFAQ() {
   return (
     <aside className="contact-faq">
-      <p className="eyebrow muted">A few things, considered</p>
-      <h2>Questions along the way.</h2>
+      <p className="eyebrow muted">Policies &amp; answers</p>
+      <h2>Frequently asked questions.</h2>
       <p className="muted">
-        A little clarity about the collection and this demo experience.
+        Everything you need to know about sizing, Cash on Delivery, shipping,
+        and 7-day returns.
       </p>
-      {demoQuestions.map((question) => (
+      {storeQuestions.map((question) => (
         <Accordion title={question.title} key={question.title}>
           <p>{question.answer}</p>
         </Accordion>
       ))}
       <div className="contact-address">
-        <span className="eyebrow muted">Demo email address</span>
-        <p>hello@example.com</p>
-        <span className="small muted">Example only. No monitored inbox.</span>
+        <span className="eyebrow muted">Direct support</span>
+        <p>
+          <a
+            className="inline-link"
+            href={whatsappUrl("Salam! I have a question for Red.Line Clothing.")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp: {whatsappDisplay}
+          </a>
+        </p>
+        <p>
+          <a
+            className="inline-link"
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram: @{instagramHandle}
+          </a>
+        </p>
+        <span className="small muted">Delivering across Pakistan.</span>
       </div>
     </aside>
   );

@@ -4,6 +4,7 @@ import { Drawer } from "../../components/ui/Drawer";
 import { Image } from "../../components/ui/Image";
 import { money } from "../../lib/money";
 import { ProductPurchase } from "./ProductPurchase";
+
 export function QuickView({
   product,
   onClose,
@@ -15,7 +16,8 @@ export function QuickView({
     <Drawer
       open={!!product}
       onClose={onClose}
-      title="A closer look"
+      eyebrow="Quick view"
+      title={product?.name || "Quick view"}
       className="quick-view"
     >
       {product && (
@@ -25,8 +27,14 @@ export function QuickView({
             <p className="eyebrow muted">{product.category}</p>
             <h3>{product.name}</h3>
             <p>
+              {product.compareAtPrice &&
+                product.compareAtPrice > product.price && (
+                  <s className="compare-price">{money(product.compareAtPrice)}</s>
+                )}{" "}
               {money(product.price)}{" "}
-              <span className="muted small">USD / Placeholder price</span>
+              <span className="muted small">
+                PKR · {product.inStock ? "In stock" : "Coming soon"}
+              </span>
             </p>
             <p className="muted">{product.subtitle}</p>
             <ProductPurchase
@@ -41,7 +49,7 @@ export function QuickView({
               params={{ slug: product.slug }}
               onClick={onClose}
             >
-              View the full piece ↗
+              View full details ↗
             </Link>
           </div>
         </>

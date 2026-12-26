@@ -4,13 +4,16 @@ import { Image } from "../../components/ui/Image";
 import { money } from "../../lib/money";
 import { lineKey } from "../cart/model";
 import { useCart } from "../cart/CartProvider";
+
 export function CheckoutSummary() {
   const cart = useCart();
   return (
     <aside className="order-summary checkout-summary">
       <div className="row">
-        <h2>Summary</h2>
-        <span className="eyebrow muted">{cart.count} pieces</span>
+        <h2>Order summary</h2>
+        <span className="eyebrow muted">
+          {cart.count} {cart.count === 1 ? "jacket" : "jackets"}
+        </span>
       </div>
       <div className="checkout-items">
         {cart.lines.map((line) => {
@@ -21,7 +24,7 @@ export function CheckoutSummary() {
               <div>
                 <h3>{p.name}</h3>
                 <p className="small muted">
-                  {line.color} / {line.size} / Qty {line.qty}
+                  {line.color} / Size {line.size} / Qty {line.qty}
                 </p>
                 <span>{money(p.price * line.qty)}</span>
               </div>
@@ -34,14 +37,16 @@ export function CheckoutSummary() {
         <span>{money(cart.subtotal)}</span>
       </div>
       <div className="row small muted">
-        <span>Shipping & tax</span>
-        <span>Not charged</span>
+        <span>Delivery charge</span>
+        <span>Confirmed by phone</span>
       </div>
       <div className="row summary-total">
-        <span className="serif">Demo total</span>
+        <span className="serif">Estimated total</span>
         <span className="serif">{money(cart.subtotal)}</span>
       </div>
-      <p className="small muted">No real order. No payment. No shipment.</p>
+      <p className="small muted">
+        Cash on Delivery. Orders are verified before dispatch.
+      </p>
       <Link className="text-link" to="/cart">
         ← Back to bag
       </Link>

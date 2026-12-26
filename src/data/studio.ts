@@ -1,47 +1,48 @@
 export const studioPrinciples = [
   {
-    label: "Principle 01",
-    title: "Room for the everyday",
-    text: "Familiar shapes, seen afresh. Begin with the pieces that make getting dressed feel a little more like you.",
-    footnote: "Easy layers / Open possibilities",
+    label: "Standard 01",
+    title: "Clean cuts & racing colourways",
+    text: "Every jacket is patterned around structured shoulders, durable metal hardware, and balanced proportions that layer cleanly over tees or hoodies.",
+    footnote: "Clean Leather / Racing Editions",
   },
   {
-    label: "Principle 02",
-    title: "Attention to the details",
-    text: "A small study in proportion, texture, and the relationship between one piece and the next.",
-    footnote: "Shape / Texture / Contrast",
+    label: "Standard 02",
+    title: "Pay only when it arrives",
+    text: "Order online without card details or advance transfers. We confirm every order directly with you before dispatch, and you pay in cash at delivery.",
+    footnote: "Cash on Delivery / Across Pakistan",
   },
   {
-    label: "Principle 03",
-    title: "A considered edit",
-    text: "An invitation to slow down, explore a combination, and enjoy the process of putting things together.",
-    footnote: "Your choices / Your point of view",
+    label: "Standard 03",
+    title: "Straightforward support",
+    text: "Need exact chest or length measurements before ordering? Reach us on WhatsApp or Instagram and we will help you pick the right size.",
+    footnote: "4–5 Day Delivery / 7-Day Returns",
   },
 ];
-export const demoQuestions = [
+
+export const storeQuestions = [
   {
-    title: "Are these real products?",
+    title: "How does Cash on Delivery (COD) work?",
     answer:
-      "This is a demonstration store. All products, sizes, prices, and options are fictional. Photographs are illustrative references.",
+      "Place your order online with your phone number and delivery address—no card details required. Our team reviews and contacts you to confirm your order and delivery charge before dispatch. You pay in cash when the parcel arrives.",
   },
   {
-    title: "Can I place a real order?",
+    title: "How long does delivery take?",
     answer:
-      "No. The checkout creates an in-memory demo summary only. No payment is taken, no order is sent, and nothing is shipped.",
+      "We deliver across Pakistan within 4 to 5 working days after confirming your order by phone or WhatsApp.",
   },
   {
-    title: "How do I choose a size?",
+    title: "How should I choose my size?",
     answer:
-      "Pick a size to explore the product-selection flow. The size labels do not describe a measured garment or a real fit.",
+      "Order your usual shirt or jacket size for a clean fit over a T-shirt. If you plan to wear your jacket over a hoodie or thick sweater, choose one size up. Message us on WhatsApp anytime for exact chest and length measurements.",
   },
   {
-    title: "What does this browser remember?",
+    title: "What is your return policy?",
     answer:
-      "Only your selected theme and bag choices are saved locally. Contact and checkout details stay in memory and are cleared on completion or when you leave their page.",
+      "Returns are accepted within 7 days of delivery. If we send a wrong or faulty jacket, we put it right at our cost. Please confirm your size before ordering, as customer size selection errors are not eligible for return or replacement.",
   },
   {
-    title: "Does this form send a message?",
+    title: "How do I take care of my leather jacket?",
     answer:
-      "No. This form validates your fictional details, shows a success state, and clears the entered information. It makes no network call.",
+      "Wipe with a soft, slightly damp cloth. Do not machine wash, bleach, or iron. Hang on a wide hanger away from direct sunlight and heaters, and let dry at room temperature if it gets wet.",
   },
 ];

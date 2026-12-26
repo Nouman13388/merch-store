@@ -1,6 +1,6 @@
 import { Input } from "../../components/ui/Input";
-import { Select } from "../../components/ui/Select";
 import type { CheckoutValues } from "./schema";
+
 export function CheckoutFields({
   values,
   errors,
@@ -10,84 +10,92 @@ export function CheckoutFields({
   errors: Record<string, string>;
   onChange: (key: keyof CheckoutValues, value: string) => void;
 }) {
-  const field = (
-    id: keyof CheckoutValues,
-    label: string,
-    type = "text",
-    required = true,
-  ) => (
-    <Input
-      id={`checkout-${id}`}
-      label={label}
-      type={type}
-      required={required}
-      maxLength={id === "email" ? 254 : id === "address" ? 200 : 100}
-      autoComplete="off"
-      value={values[id]}
-      error={errors[id]}
-      onChange={(event) => onChange(id, event.target.value)}
-    />
-  );
   return (
     <>
       <section className="checkout-section">
-        <p className="eyebrow muted">01 / Stay in the conversation</p>
-        <h2>Contact information</h2>
-        {field("email", "Email address", "email")}
+        <p className="eyebrow muted">01 / Contact details</p>
+        <h2>How we confirm your order</h2>
+        <div className="form-grid">
+          <div className="span-two">
+            <Input
+              id="checkout-fullName"
+              label="Full name"
+              required
+              autoComplete="name"
+              maxLength={100}
+              value={values.fullName}
+              error={errors.fullName}
+              onChange={(event) => onChange("fullName", event.target.value)}
+            />
+          </div>
+          <Input
+            id="checkout-phone"
+            label="Phone / WhatsApp number"
+            type="tel"
+            required
+            autoComplete="tel"
+            placeholder="0300 1234567"
+            maxLength={25}
+            value={values.phone}
+            error={errors.phone}
+            onChange={(event) => onChange("phone", event.target.value)}
+          />
+          <Input
+            id="checkout-email"
+            label="Email address (optional)"
+            type="email"
+            autoComplete="email"
+            placeholder="For order receipt email"
+            maxLength={254}
+            value={values.email}
+            error={errors.email}
+            onChange={(event) => onChange("email", event.target.value)}
+          />
+        </div>
         <p className="small muted">
-          For this demo only. Nothing will be emailed or saved.
+          We will call or message your phone number to verify your order and
+          confirm the delivery charge before dispatch.
         </p>
       </section>
       <section className="checkout-section">
-        <p className="eyebrow muted">02 / An imaginary destination</p>
-        <h2>Shipping details</h2>
+        <p className="eyebrow muted">02 / Delivery across Pakistan</p>
+        <h2>Shipping address</h2>
         <div className="form-grid">
-          {field("firstName", "First name")}
-          {field("lastName", "Last name")}
-          <div className="span-two">{field("address", "Street address")}</div>
+          <Input
+            id="checkout-city"
+            label="City"
+            required
+            autoComplete="address-level2"
+            placeholder="Lahore, Karachi, Islamabad…"
+            maxLength={80}
+            value={values.city}
+            error={errors.city}
+            onChange={(event) => onChange("city", event.target.value)}
+          />
           <div className="span-two">
-            {field(
-              "apartment",
-              "Apartment, suite, unit (optional)",
-              "text",
-              false,
-            )}
-          </div>
-          {field("city", "City")}
-          {field("region", "Region / State")}
-          {field("postalCode", "Postal code")}
-          <div>
-            <Select
-              id="checkout-country"
-              label="Country"
+            <Input
+              id="checkout-address"
+              label="Complete delivery address"
               required
-              value={values.country}
-              aria-invalid={!!errors.country}
-              aria-describedby={
-                errors.country ? "checkout-country-error" : undefined
-              }
-              onChange={(e) => onChange("country", e.target.value)}
-            >
-              <option value="">Select a country</option>
-              {[
-                "Pakistan",
-                "United States",
-                "United Kingdom",
-                "Canada",
-                "France",
-                "Germany",
-                "Australia",
-                "Other demo destination",
-              ].map((country) => (
-                <option key={country}>{country}</option>
-              ))}
-            </Select>
-            {errors.country && (
-              <p id="checkout-country-error" className="error-text">
-                {errors.country}
-              </p>
-            )}
+              autoComplete="street-address"
+              placeholder="House / flat, street, sector or area"
+              maxLength={250}
+              value={values.address}
+              error={errors.address}
+              onChange={(event) => onChange("address", event.target.value)}
+            />
           </div>
+        </div>
+        {/* Honeypot anti-spam field hidden from humans */}
+        <div className="hp-field" aria-hidden="true">
+          <label htmlFor="checkout-website">Website</label>
+          <input
+            id="checkout-website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={values.website}
+            onChange={(event) => onChange("website", event.target.value)}
+          />
         </div>
       </section>
     </>

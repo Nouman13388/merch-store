@@ -1,48 +1,70 @@
 import { Link } from "@tanstack/react-router";
-import { siteName } from "../../data/site";
+import {
+  instagramHandle,
+  instagramUrl,
+  paymentCopy,
+  returnsCopy,
+  shippingCopy,
+  siteName,
+  whatsappDisplay,
+  whatsappUrl,
+} from "../../data/site";
+
 export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
           <div>
-            <p className="eyebrow">The studio notes</p>
+            <p className="eyebrow">Red.Line Clothing</p>
             <h2>
-              A little less.
+              Clean leather.
               <br />
-              <em>A little more considered.</em>
+              <em>Built for the road.</em>
             </h2>
             <p className="muted">
-              An imaginary wardrobe. A real exploration of form,
-              <br className="desktop-only" /> texture, and everyday
-              possibilities.
+              Structured leather jackets and racing editions,
+              <br className="desktop-only" /> delivered across Pakistan with
+              Cash on Delivery.
             </p>
             <Link className="text-link" to="/shop">
-              Explore the collection <span>↗</span>
+              Shop all jackets <span>↗</span>
             </Link>
           </div>
           <div>
-            <p className="eyebrow">The collection</p>
-            <Link to="/shop">All pieces</Link>
-            <Link to="/" hash="lookbook">
-              The lookbook
+            <p className="eyebrow">Shop</p>
+            <Link to="/shop">All jackets</Link>
+            <Link to="/shop" search={{ category: "Clean Leather" }}>
+              Clean Leather
+            </Link>
+            <Link to="/shop" search={{ category: "Racing" }}>
+              Racing Collection
             </Link>
             <Link to="/cart">Your bag</Link>
           </div>
           <div>
-            <p className="eyebrow">The studio</p>
-            <Link to="/about">About the studio</Link>
-            <Link to="/contact">A note to the studio</Link>
-            <span>Illustrative imagery.</span>
+            <p className="eyebrow">Support</p>
+            <Link to="/about">About Red.Line</Link>
+            <Link to="/contact">Contact &amp; FAQ</Link>
+            <a
+              href={whatsappUrl("Salam! I have a question about a Red.Line jacket.")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp: {whatsappDisplay}
+            </a>
+            <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
+              Instagram: @{instagramHandle}
+            </a>
           </div>
           <div>
-            <p className="eyebrow">A note on this store</p>
+            <p className="eyebrow">Ordering &amp; delivery</p>
             <p className="muted">
-              Demo store: no real orders.
+              {shippingCopy}.
               <br />
-              Prices and products are placeholders.
+              {paymentCopy}.
               <br />
-              No payment is taken.
+              {returnsCopy}.
             </p>
           </div>
         </div>
@@ -51,9 +73,9 @@ export function Footer() {
             © {new Date().getFullYear()} {siteName}
           </span>
           <span>
-            Demo experience <span aria-hidden="true">/</span> USD
+            Pakistan <span aria-hidden="true">/</span> PKR (Rs.)
           </span>
-          <span>Thoughtfully put together.</span>
+          <span>Cash on Delivery</span>
         </div>
       </div>
     </footer>

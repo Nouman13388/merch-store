@@ -5,7 +5,9 @@ import { Chip } from "../../components/ui/Chip";
 import { Swatch } from "../../components/ui/Swatch";
 import { QuantityStepper } from "../../components/ui/QuantityStepper";
 import { money } from "../../lib/money";
+import { trackAddToCart } from "../../lib/pixel";
 import { useCart } from "../cart/CartProvider";
+
 export function ProductPurchase({
   product,
   compact = false,
@@ -21,9 +23,10 @@ export function ProductPurchase({
   const [error, setError] = useState("");
   const sizes = useRef<HTMLFieldSetElement>(null);
   const cart = useCart();
+
   function add() {
     if (!size) {
-      setError("Select a size");
+      setError("Please select a size first.");
       sizes.current?.querySelector("button")?.focus();
       return;
     }
@@ -37,19 +40,21 @@ export function ProductPurchase({
       )
     ) {
       setError(
-        "Your bag has reached 50 different selections. Remove a piece to add another.",
+        "Your bag has reached 50 different selections. Remove an item to add another.",
       );
       return;
     }
     cart.add({ productId: product.id, color, size, qty });
+    trackAddToCart(product, qty);
     setError("");
     onAdded?.();
   }
+
   return (
     <div className="purchase-form">
       <fieldset>
         <legend>
-          Color <span className="muted">/ {color}</span>
+          Colour <span className="muted">/ {color}</span>
         </legend>
         <div className="option-list">
           {product.colors.map((c) => (
@@ -90,11 +95,15 @@ export function ProductPurchase({
       <div className="purchase-actions">
         <QuantityStepper quantity={qty} onChange={setQty} />
         <Button onClick={add} disabled={!cart.ready}>
-          Add to bag <span aria-hidden="true">—</span>{" "}
-          {money(product.price * qty)}
+          {product.inStock ? "Add to bag" : "Pre-order"}
+          <span aria-hidden="true">—</span> {money(product.price * qty)}
         </Button>
       </div>
-      <p className="small muted">Demo piece. No real order or payment.</p>
+      <p className="small muted">
+        {product.inStock
+          ? "Cash on Delivery across Pakistan. Confirmed by phone before dispatch."
+          : "Coming soon batch. Place a COD pre-order and we will confirm availability before shipping."}
+      </p>
       {!compact && (
         <div className="mobile-add-bar">
           <div>

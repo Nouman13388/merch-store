@@ -1,16 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { siteName } from "../../data/site";
+import { paymentCopy, shippingCopy, siteName } from "../../data/site";
+import { BrandLogo } from "../ui/BrandLogo";
 import { Icon } from "../ui/Icon";
 import { useCart } from "../../features/cart/CartProvider";
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const cart = useCart();
   return (
     <>
       <div className="announcement">
-        Demo store: no real orders <span aria-hidden="true">·</span> An
-        editorial wardrobe study
+        {shippingCopy} <span aria-hidden="true">·</span> {paymentCopy}
       </div>
       <header className="site-header">
         <div className="container header-inner">
@@ -25,8 +26,12 @@ export function Header() {
             <Link to="/shop" activeProps={{ className: "active" }}>
               Shop
             </Link>
-            <Link to="/about">About</Link>
-            <Link to="/contact">Contact</Link>
+            <Link to="/about" activeProps={{ className: "active" }}>
+              About
+            </Link>
+            <Link to="/contact" activeProps={{ className: "active" }}>
+              Contact
+            </Link>
           </nav>
           <button
             className="mobile-menu icon-button"
@@ -38,12 +43,11 @@ export function Header() {
             <Icon name={open ? "close" : "menu"} />
           </button>
           <Link
-            className="wordmark serif"
+            className="wordmark brand-link"
             to="/"
             aria-label={`${siteName} home`}
           >
-            {siteName}
-            <span className="wordmark-dot">.</span>
+            <BrandLogo />
           </Link>
           <button
             className="bag-link"
