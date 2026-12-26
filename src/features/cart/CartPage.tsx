@@ -17,7 +17,8 @@ export function CartPage() {
       <div className="page-title">
         <p className="eyebrow muted">Your selection</p>
         <h1>
-          Shopping bag<span className="muted serif"> ({cart.count})</span>
+          Shopping bag
+          {cart.ready && <span className="muted serif"> ({cart.count})</span>}
         </h1>
       </div>
       {!cart.ready ? (

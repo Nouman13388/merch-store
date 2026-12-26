@@ -61,17 +61,19 @@ export function CheckoutFields({
         <p className="eyebrow muted">02 / Delivery across Pakistan</p>
         <h2>Shipping address</h2>
         <div className="form-grid">
-          <Input
-            id="checkout-city"
-            label="City"
-            required
-            autoComplete="address-level2"
-            placeholder="Lahore, Karachi, Islamabad…"
-            maxLength={80}
-            value={values.city}
-            error={errors.city}
-            onChange={(event) => onChange("city", event.target.value)}
-          />
+          <div className="span-two">
+            <Input
+              id="checkout-city"
+              label="City"
+              required
+              autoComplete="address-level2"
+              placeholder="Lahore, Karachi, Islamabad…"
+              maxLength={80}
+              value={values.city}
+              error={errors.city}
+              onChange={(event) => onChange("city", event.target.value)}
+            />
+          </div>
           <div className="span-two">
             <Input
               id="checkout-address"
