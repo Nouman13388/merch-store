@@ -94,16 +94,21 @@ function rowToProduct(row: ProductRow): AdminProduct {
   };
 }
 
+let productsSeededInIsolate = false;
+
 /**
  * Seeds the D1 `products` table from static `src/data/products.ts` on first boot
  * if empty, ensuring zero-downtime migration from static catalog to D1.
  */
 export async function ensureProductsSeeded(env: AppEnv): Promise<void> {
-  if (!env.DB) return;
+  if (!env.DB || productsSeededInIsolate) return;
   const countRow = await env.DB.prepare(
     `SELECT COUNT(*) as cnt FROM products`,
   ).first<{ cnt: number }>();
-  if (countRow && Number(countRow.cnt) > 0) return;
+  if (countRow && Number(countRow.cnt) > 0) {
+    productsSeededInIsolate = true;
+    return;
+  }
 
   const now = new Date().toISOString();
   const statements = seedProducts.map((p, index) =>
@@ -133,6 +138,7 @@ export async function ensureProductsSeeded(env: AppEnv): Promise<void> {
   if (statements.length) {
     await env.DB.batch(statements);
   }
+  productsSeededInIsolate = true;
 }
 
 export async function getActiveProductsFromDb(env: AppEnv): Promise<Product[]> {

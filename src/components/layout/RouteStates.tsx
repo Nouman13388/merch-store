@@ -87,10 +87,103 @@ export function NotFound() {
 
 export function Pending() {
   return (
-    <div className="container empty" role="status">
-      <div className="shimmer-bar" aria-hidden="true" />
-      <p className="eyebrow muted">Loading</p>
-      <h2>Opening page…</h2>
+    <div className="container skel-wrap" role="status" aria-label="Loading page">
+      <div className="skel skel-eyebrow" />
+      <div className="skel skel-title" />
+      <div className="skel-grid">
+        <div className="skel skel-card" />
+        <div className="skel skel-card" />
+        <div className="skel skel-card" />
+        <div className="skel skel-card" />
+      </div>
+    </div>
+  );
+}
+
+export function AdminTableSkeleton() {
+  return (
+    <div className="adm-content" role="status" aria-label="Loading admin view">
+      <div className="adm-page-head">
+        <div className="skel-stack">
+          <div className="skel skel-eyebrow" />
+          <div className="skel skel-title" />
+        </div>
+        <div className="skel skel-btn" />
+      </div>
+      <div className="adm-skel-stats">
+        <div className="skel skel-stat" />
+        <div className="skel skel-stat" />
+        <div className="skel skel-stat" />
+        <div className="skel skel-stat" />
+      </div>
+      <div className="admin-card skel-table">
+        <div className="skel skel-search" />
+        <div className="skel skel-row" />
+        <div className="skel skel-row" />
+        <div className="skel skel-row" />
+        <div className="skel skel-row" />
+        <div className="skel skel-row" />
+      </div>
+    </div>
+  );
+}
+
+export function AdminFormSkeleton() {
+  return (
+    <div className="adm-content" role="status" aria-label="Loading details">
+      <div className="adm-page-head">
+        <div className="skel-stack">
+          <div className="skel skel-eyebrow" />
+          <div className="skel skel-title" />
+        </div>
+        <div className="skel skel-btn" />
+      </div>
+      <div className="adm-editor-grid">
+        <div className="admin-card skel-table">
+          <div className="skel skel-search" />
+          <div className="skel skel-row" />
+          <div className="skel skel-row" />
+          <div className="skel skel-area" />
+        </div>
+        <div className="admin-card skel-table">
+          <div className="skel skel-search" />
+          <div className="skel skel-row" />
+          <div className="skel skel-row" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function StoreCatalogSkeleton() {
+  return (
+    <div className="container skel-wrap" role="status" aria-label="Loading jackets">
+      <div className="skel skel-eyebrow" />
+      <div className="skel skel-title" />
+      <div className="skel skel-search" />
+      <div className="skel-grid">
+        <div className="skel skel-product" />
+        <div className="skel skel-product" />
+        <div className="skel skel-product" />
+        <div className="skel skel-product" />
+      </div>
+    </div>
+  );
+}
+
+export function ProductDetailSkeleton() {
+  return (
+    <div className="container skel-wrap" role="status" aria-label="Loading product">
+      <div className="skel-pdp">
+        <div className="skel skel-pdp-img" />
+        <div className="skel-stack">
+          <div className="skel skel-eyebrow" />
+          <div className="skel skel-title" />
+          <div className="skel skel-search" />
+          <div className="skel skel-row" />
+          <div className="skel skel-btn" />
+        </div>
+      </div>
     </div>
   );
 }

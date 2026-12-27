@@ -1,8 +1,21 @@
-import { useState } from "react";
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import { BrandLogo } from "../../components/ui/BrandLogo";
 import { Icon } from "../../components/ui/Icon";
 import { authClient } from "../../lib/authClient";
+import { clearAdminSessionCache } from "./adminSessionCache";
+
+const NAV_ITEMS = [
+  { to: "/admin" as const, label: "Orders", exact: true },
+  { to: "/admin/products" as const, label: "Products", exact: false },
+  { to: "/admin/discounts" as const, label: "Discounts & Sales", exact: false },
+  { to: "/admin/security" as const, label: "Security", exact: false },
+];
 
 export function AdminShell({
   adminEmail,
@@ -12,21 +25,43 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const navigate = useNavigate();
   const router = useRouter();
+  const { isNavigating, targetPath, renderedPath } = useRouterState({
+    select: (s) => ({
+      isNavigating: s.isLoading || s.status === "pending",
+      targetPath: s.location.pathname,
+      renderedPath: s.resolvedLocation?.pathname ?? s.location.pathname,
+    }),
+  });
+
+  // Close mobile drawer when route changes or Escape is pressed
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [targetPath]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   async function handleSignOut() {
-    await authClient.signOut();
-    await router.invalidate();
-    await navigate({ to: "/admin/login", replace: true });
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+      clearAdminSessionCache();
+      await router.invalidate();
+      await navigate({ to: "/admin/login", replace: true });
+    } finally {
+      setSigningOut(false);
+    }
   }
-
-  const navItems = [
-    { to: "/admin" as const, label: "Orders", exact: true },
-    { to: "/admin/products" as const, label: "Products", exact: false },
-    { to: "/admin/discounts" as const, label: "Discounts & Sales", exact: false },
-    { to: "/admin/security" as const, label: "Security", exact: false },
-  ];
 
   return (
     <div className="adm-shell">
@@ -36,11 +71,16 @@ export function AdminShell({
           className="adm-menu-btn"
           aria-label={menuOpen ? "Close admin menu" : "Open admin menu"}
           aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(!menuOpen)}
+          onClick={() => setMenuOpen((prev) => !prev)}
         >
           <Icon name={menuOpen ? "close" : "menu"} />
         </button>
-        <Link to="/admin" className="adm-brand" onClick={() => setMenuOpen(false)}>
+        <Link
+          to="/admin"
+          preload="intent"
+          className="adm-brand"
+          onClick={() => setMenuOpen(false)}
+        >
           <BrandLogo className="adm-logo" />
           <span>Red.Line Admin</span>
         </Link>
@@ -54,9 +94,17 @@ export function AdminShell({
         </a>
       </header>
 
-      <aside className={`adm-sidebar ${menuOpen ? "is-open" : ""}`} aria-label="Admin navigation">
+      <aside
+        className={`adm-sidebar ${menuOpen ? "is-open" : ""}`}
+        aria-label="Admin navigation"
+      >
         <div className="adm-sidebar-head">
-          <Link to="/admin" className="adm-brand" onClick={() => setMenuOpen(false)}>
+          <Link
+            to="/admin"
+            preload="intent"
+            className="adm-brand"
+            onClick={() => setMenuOpen(false)}
+          >
             <BrandLogo className="adm-logo" />
             <div>
               <strong>Red.Line</strong>
@@ -66,18 +114,32 @@ export function AdminShell({
         </div>
 
         <nav className="adm-nav">
-          {navItems.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeOptions={{ exact: item.exact }}
-              activeProps={{ className: "adm-nav-link is-active" }}
-              inactiveProps={{ className: "adm-nav-link" }}
-              onClick={() => setMenuOpen(false)}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isTargetPending =
+              isNavigating &&
+              targetPath !== renderedPath &&
+              (item.exact
+                ? targetPath === item.to || targetPath === `${item.to}/`
+                : targetPath.startsWith(item.to));
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                preload="intent"
+                activeOptions={{ exact: item.exact }}
+                activeProps={{ className: "adm-nav-link is-active" }}
+                inactiveProps={{
+                  className: `adm-nav-link ${isTargetPending ? "is-loading" : ""}`,
+                }}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>{item.label}</span>
+                {isTargetPending && (
+                  <span className="adm-nav-dot" aria-hidden="true" />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="adm-sidebar-foot">
@@ -92,8 +154,13 @@ export function AdminShell({
           <p className="adm-user-email" title={adminEmail}>
             {adminEmail}
           </p>
-          <button type="button" className="adm-signout-btn" onClick={handleSignOut}>
-            Sign out
+          <button
+            type="button"
+            className="adm-signout-btn"
+            disabled={signingOut}
+            onClick={handleSignOut}
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
           </button>
         </div>
       </aside>
@@ -106,7 +173,12 @@ export function AdminShell({
         />
       )}
 
-      <div className="adm-main">{children}</div>
+      <div
+        className={`adm-main ${isNavigating ? "is-transitioning" : ""}`}
+        aria-busy={isNavigating || undefined}
+      >
+        {children}
+      </div>
     </div>
   );
 }

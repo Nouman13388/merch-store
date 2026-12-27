@@ -1,10 +1,12 @@
 import type { SearchSchemaInput } from "@tanstack/react-router";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
+import { AdminTableSkeleton } from "../components/layout/RouteStates";
 import { AdminOrders } from "../features/admin/AdminOrders";
+import { withAdminAuthGuard } from "../features/admin/adminSessionCache";
 import { ORDER_STATUSES } from "../features/checkout/orderModel";
 import { pageHead } from "../lib/meta";
-import { getAdminSessionFn, listAdminOrdersFn } from "../server/orders";
+import { listAdminOrdersFn } from "../server/orders";
 
 const adminSearchSchema = z.object({
   status: z.enum(["all", ...ORDER_STATUSES]).optional().catch(undefined),
@@ -14,19 +16,21 @@ const adminSearchSchema = z.object({
 export const Route = createFileRoute("/admin/")({
   validateSearch: (search: Record<string, unknown> & SearchSchemaInput) =>
     adminSearchSchema.parse(search),
-  beforeLoad: async () => {
-    const { admin } = await getAdminSessionFn();
-    if (!admin) {
+  beforeLoad: ({ context }) => {
+    if (!context.admin) {
       throw redirect({ to: "/admin/login" });
     }
-    return { admin };
   },
   loaderDeps: ({ search }) => ({
     status: search.status ?? "all",
     q: search.q ?? "",
   }),
+  staleTime: 15_000,
   loader: async ({ deps }) =>
-    listAdminOrdersFn({ data: { status: deps.status, q: deps.q } }),
+    withAdminAuthGuard(() =>
+      listAdminOrdersFn({ data: { status: deps.status, q: deps.q } }),
+    ),
+  pendingComponent: AdminTableSkeleton,
   head: () =>
     pageHead({
       title: "Admin Orders",

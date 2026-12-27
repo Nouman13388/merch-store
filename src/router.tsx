@@ -6,11 +6,13 @@ export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
     defaultPendingComponent: Pending,
+    defaultPendingMs: 120,
+    defaultPendingMinMs: 220,
     defaultErrorComponent: RouteError,
     defaultNotFoundComponent: NotFound,
     scrollRestoration: true,
     defaultPreload: "intent",
-    defaultPreloadStaleTime: 0,
+    defaultPreloadStaleTime: 15_000,
   });
 
   return router;

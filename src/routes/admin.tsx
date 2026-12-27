@@ -1,12 +1,12 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { BrandLogo } from "../components/ui/BrandLogo";
 import { AdminShell } from "../features/admin/AdminShell";
+import { loadAdminSession } from "../features/admin/adminSessionCache";
 import { pageHead } from "../lib/meta";
-import { getAdminSessionFn } from "../server/orders";
 
 export const Route = createFileRoute("/admin")({
   beforeLoad: async () => {
-    const { admin } = await getAdminSessionFn();
+    const admin = await loadAdminSession();
     return { admin };
   },
   head: () =>

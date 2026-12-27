@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { authClient } from "../../lib/authClient";
+import { clearAdminSessionCache } from "./adminSessionCache";
 
 export function AdminLogin() {
   const navigate = useNavigate();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -32,6 +34,8 @@ export function AdminLogin() {
         setSubmitting(false);
         return;
       }
+      clearAdminSessionCache();
+      await router.invalidate();
       await navigate({ to: "/admin", replace: true });
     } catch {
       setError("Unable to sign in right now. Please try again.");

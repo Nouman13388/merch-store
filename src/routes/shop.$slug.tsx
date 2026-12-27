@@ -1,15 +1,18 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { ProductDetailSkeleton } from "../components/layout/RouteStates";
 import { ProductDetail } from "../features/catalog/ProductDetail";
 import { pageHead } from "../lib/meta";
 import { money } from "../lib/money";
 import { getStoreProductBySlugFn } from "../server/catalog";
 
 export const Route = createFileRoute("/shop/$slug")({
+  staleTime: 30_000,
   loader: async ({ params }) => {
     const data = await getStoreProductBySlugFn({ data: { slug: params.slug } });
     if (!data.product) throw notFound();
     return data;
   },
+  pendingComponent: ProductDetailSkeleton,
   head: ({ loaderData }) =>
     loaderData?.product
       ? pageHead({

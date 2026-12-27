@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Button } from "../../components/ui/Button";
 import { Chip } from "../../components/ui/Chip";
@@ -11,22 +11,37 @@ export function AdminProducts({ products }: { products: AdminProduct[] }) {
   const router = useRouter();
   const [filter, setFilter] = useState<"all" | ProductStatus | "out">("all");
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
 
-  const filtered = products.filter((p) => {
-    if (filter === "out" && p.stockCount > 0) return false;
-    if (filter !== "all" && filter !== "out" && p.status !== filter) return false;
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.slug.toLowerCase().includes(q)
-      );
+  const counts = useMemo(() => {
+    let active = 0;
+    let draft = 0;
+    let out = 0;
+    for (const p of products) {
+      if (p.status === "active") active++;
+      else if (p.status === "draft") draft++;
+      if (p.stockCount === 0) out++;
     }
-    return true;
-  });
+    return { active, draft, out };
+  }, [products]);
+
+  const filtered = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    return products.filter((p) => {
+      if (filter === "out" && p.stockCount > 0) return false;
+      if (filter !== "all" && filter !== "out" && p.status !== filter) return false;
+      if (q) {
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.slug.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [products, filter, deferredSearch]);
 
   async function handleDelete(product: AdminProduct) {
     if (busyId) return;
@@ -73,13 +88,13 @@ export function AdminProducts({ products }: { products: AdminProduct[] }) {
             All ({products.length})
           </Chip>
           <Chip selected={filter === "active"} onClick={() => setFilter("active")}>
-            Active ({products.filter((p) => p.status === "active").length})
+            Active ({counts.active})
           </Chip>
           <Chip selected={filter === "draft"} onClick={() => setFilter("draft")}>
-            Draft ({products.filter((p) => p.status === "draft").length})
+            Draft ({counts.draft})
           </Chip>
           <Chip selected={filter === "out"} onClick={() => setFilter("out")}>
-            Out of stock ({products.filter((p) => p.stockCount === 0).length})
+            Out of stock ({counts.out})
           </Chip>
         </div>
       </div>

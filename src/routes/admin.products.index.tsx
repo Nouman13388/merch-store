@@ -1,16 +1,17 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { AdminTableSkeleton } from "../components/layout/RouteStates";
 import { AdminProducts } from "../features/admin/AdminProducts";
+import { withAdminAuthGuard } from "../features/admin/adminSessionCache";
 import { pageHead } from "../lib/meta";
 import { listAdminProductsFn } from "../server/catalog";
-import { getAdminSessionFn } from "../server/orders";
 
 export const Route = createFileRoute("/admin/products/")({
-  beforeLoad: async () => {
-    const { admin } = await getAdminSessionFn();
-    if (!admin) throw redirect({ to: "/admin/login" });
-    return { admin };
+  beforeLoad: ({ context }) => {
+    if (!context.admin) throw redirect({ to: "/admin/login" });
   },
-  loader: async () => listAdminProductsFn(),
+  staleTime: 15_000,
+  loader: async () => withAdminAuthGuard(() => listAdminProductsFn()),
+  pendingComponent: AdminTableSkeleton,
   head: () =>
     pageHead({
       title: "Admin Products",

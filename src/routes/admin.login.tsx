@@ -1,12 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AdminLogin } from "../features/admin/AdminLogin";
 import { pageHead } from "../lib/meta";
-import { getAdminSessionFn } from "../server/orders";
 
 export const Route = createFileRoute("/admin/login")({
-  beforeLoad: async () => {
-    const { admin } = await getAdminSessionFn();
-    if (admin) {
+  beforeLoad: ({ context }) => {
+    if (context.admin) {
       throw redirect({ to: "/admin" });
     }
   },

@@ -41,6 +41,21 @@ export const Route = createRootRoute({
   notFoundComponent: NotFound,
 });
 
+function RouteProgressBar() {
+  const isLoading = useRouterState({
+    select: (s) => s.isLoading || s.status === "pending",
+  });
+  if (!isLoading) return null;
+  return (
+    <div
+      className="route-progress-bar"
+      role="progressbar"
+      aria-label="Loading page"
+      aria-busy="true"
+    />
+  );
+}
+
 function Document({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdmin = pathname.startsWith("/admin");
@@ -59,6 +74,7 @@ function Document({ children }: { children: React.ReactNode }) {
         )}
       </head>
       <body className={isAdmin ? "is-admin-body" : undefined}>
+        <RouteProgressBar />
         <a href="#main" className="skip-link">
           Skip to content
         </a>

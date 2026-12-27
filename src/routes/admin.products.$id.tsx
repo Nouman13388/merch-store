@@ -1,20 +1,22 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { AdminFormSkeleton } from "../components/layout/RouteStates";
 import { AdminProductForm } from "../features/admin/AdminProductForm";
+import { withAdminAuthGuard } from "../features/admin/adminSessionCache";
 import { pageHead } from "../lib/meta";
 import { getAdminProductFn } from "../server/catalog";
-import { getAdminSessionFn } from "../server/orders";
 
 export const Route = createFileRoute("/admin/products/$id")({
-  beforeLoad: async () => {
-    const { admin } = await getAdminSessionFn();
-    if (!admin) throw redirect({ to: "/admin/login" });
-    return { admin };
+  beforeLoad: ({ context }) => {
+    if (!context.admin) throw redirect({ to: "/admin/login" });
   },
-  loader: async ({ params }) => {
-    const product = await getAdminProductFn({ data: { id: params.id } });
-    if (!product) throw notFound();
-    return product;
-  },
+  staleTime: 10_000,
+  loader: async ({ params }) =>
+    withAdminAuthGuard(async () => {
+      const product = await getAdminProductFn({ data: { id: params.id } });
+      if (!product) throw notFound();
+      return product;
+    }),
+  pendingComponent: AdminFormSkeleton,
   head: ({ loaderData }) =>
     pageHead({
       title: loaderData ? `Edit ${loaderData.name}` : "Product Not Found",
