@@ -14,7 +14,7 @@ export function PaymentPlaceholder() {
           <p className="muted">
             No card number, PIN, or advance transfer is requested here. After
             you submit your order, our team will contact you to confirm your
-            size, address, and delivery fee before shipping.
+            size and delivery address before shipping.
           </p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { products as seedProducts } from "../data/products";
+import { activeSeedProducts, products as seedProducts } from "../data/products";
 import type { Product, ProductImage } from "../data/products";
 import { requireAdmin } from "./auth";
 import { getEnv } from "./env";
@@ -115,7 +115,7 @@ export async function ensureProductsSeeded(env: AppEnv): Promise<void> {
     env.DB.prepare(
       `INSERT OR IGNORE INTO products
         (id, slug, name, category, price, compare_at_price, stock_count, status, color, color_tags, sizes, images, subtitle, details, features, sort_order, created_at, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'active', ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16)`,
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?17)`,
     ).bind(
       p.id,
       p.slug,
@@ -124,6 +124,7 @@ export async function ensureProductsSeeded(env: AppEnv): Promise<void> {
       p.price,
       p.compareAtPrice ?? null,
       p.stockCount,
+      p.defaultStatus ?? "active",
       p.colors[0] || "Black",
       JSON.stringify(p.colorTags),
       JSON.stringify(p.sizes),
@@ -143,18 +144,18 @@ export async function ensureProductsSeeded(env: AppEnv): Promise<void> {
 
 export async function getActiveProductsFromDb(env: AppEnv): Promise<Product[]> {
   try {
-    if (!env.DB) return seedProducts;
+    if (!env.DB) return activeSeedProducts;
     await ensureProductsSeeded(env);
     const res = await env.DB.prepare(
       `SELECT * FROM products WHERE status = 'active' ORDER BY sort_order ASC, created_at DESC`,
     ).all<ProductRow>();
     const list = (res.results ?? []).map(rowToProduct);
-    return list.length ? list : seedProducts;
+    return list.length ? list : activeSeedProducts;
   } catch (error) {
     console.error("D1 products load fallback", {
       error: error instanceof Error ? error.message : "unknown",
     });
-    return seedProducts;
+    return activeSeedProducts;
   }
 }
 
@@ -163,7 +164,7 @@ export async function getProductBySlugFromDb(
   slug: string,
 ): Promise<Product | null> {
   try {
-    if (!env.DB) return seedProducts.find((p) => p.slug === slug) ?? null;
+    if (!env.DB) return activeSeedProducts.find((p) => p.slug === slug) ?? null;
     await ensureProductsSeeded(env);
     const row = await env.DB.prepare(
       `SELECT * FROM products WHERE slug = ?1 AND status = 'active' LIMIT 1`,
@@ -172,7 +173,7 @@ export async function getProductBySlugFromDb(
       .first<ProductRow>();
     return row ? rowToProduct(row) : null;
   } catch {
-    return seedProducts.find((p) => p.slug === slug) ?? null;
+    return activeSeedProducts.find((p) => p.slug === slug) ?? null;
   }
 }
 

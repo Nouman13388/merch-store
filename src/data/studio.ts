@@ -21,27 +21,32 @@ export const studioPrinciples = [
 
 export const storeQuestions = [
   {
-    title: "How does Cash on Delivery (COD) work?",
+    title: "What material are Red.Line jackets made of?",
     answer:
-      "Place your order online with your phone number and delivery address—no card details required. Our team reviews and contacts you to confirm your order and delivery charge before dispatch. You pay in cash when the parcel arrives.",
+      "Our jackets are made from premium matte PU (faux) leather with a warm quilted polyester inner lining and durable metal zippers.",
   },
   {
-    title: "How long does delivery take?",
+    title: "What are the delivery charges and delivery time?",
     answer:
-      "We deliver across Pakistan within 4 to 5 working days after confirming your order by phone or WhatsApp.",
+      "Flat Rs. 250 nationwide across Pakistan, and FREE delivery on orders of Rs. 10,000 or more. Delivery takes 4 to 5 working days after our team confirms your order by phone or WhatsApp.",
+  },
+  {
+    title: "How does Cash on Delivery (COD) work?",
+    answer:
+      "Place your order online with your phone number and delivery address—no card details required. Our team calls or messages you to verify your order before dispatch, and you pay the exact final total in cash when the parcel arrives.",
   },
   {
     title: "How should I choose my size?",
     answer:
-      "Order your usual shirt or jacket size for a clean fit over a T-shirt. If you plan to wear your jacket over a hoodie or thick sweater, choose one size up. Message us on WhatsApp anytime for exact chest and length measurements.",
+      "Check the measurement-based size chart on every product page (garment chest, length, shoulder, and sleeve in inches for S–XL). Wearing it over a hoodie or thick sweater? Pick one size up. You can also message us on WhatsApp anytime for sizing help.",
   },
   {
     title: "What is your return policy?",
     answer:
-      "Returns are accepted within 7 days of delivery. If we send a wrong or faulty jacket, we put it right at our cost. Please confirm your size before ordering, as customer size selection errors are not eligible for return or replacement.",
+      "Returns are accepted within 7 days of delivery. If we send a wrong or faulty jacket, we replace or refund it at our cost. Please double-check the size chart before ordering, as customer size selection errors are not eligible for return.",
   },
   {
-    title: "How do I take care of my leather jacket?",
+    title: "How do I care for my PU leather jacket?",
     answer:
       "Wipe with a soft, slightly damp cloth. Do not machine wash, bleach, or iron. Hang on a wide hanger away from direct sunlight and heaters, and let dry at room temperature if it gets wet.",
   },

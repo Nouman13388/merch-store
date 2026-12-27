@@ -1,14 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "../../components/ui/Button";
 import { Image } from "../../components/ui/Image";
+import {
+  calculateDeliveryFee,
+  FREE_DELIVERY_THRESHOLD_PKR,
+} from "../../data/site";
 import { money } from "../../lib/money";
 import { validateDiscountCodeFn } from "../../server/discounts";
 import { lineKey } from "../cart/model";
 import { useCart } from "../cart/CartProvider";
 
-export function CheckoutSummary() {
+export function CheckoutSummary({ embedded = false }: { embedded?: boolean }) {
   const cart = useCart();
+  const promoId = useId();
   const [promoInput, setPromoInput] = useState(cart.discount?.code ?? "");
   const [promoBusy, setPromoBusy] = useState(false);
   const [promoError, setPromoError] = useState("");
@@ -68,19 +73,24 @@ export function CheckoutSummary() {
     }
   }
 
-  const payable = Math.max(
+  const netMerch = Math.max(
     0,
     cart.subtotal - (cart.discount?.discountAmount ?? 0),
   );
+  const deliveryFee = calculateDeliveryFee(netMerch);
+  const freeGap = Math.max(0, FREE_DELIVERY_THRESHOLD_PKR - netMerch);
+  const payable = netMerch + deliveryFee;
 
   return (
-    <aside className="order-summary checkout-summary">
-      <div className="row">
-        <h2>Order summary</h2>
-        <span className="eyebrow muted">
-          {cart.count} {cart.count === 1 ? "jacket" : "jackets"}
-        </span>
-      </div>
+    <aside className={`order-summary checkout-summary ${embedded ? "is-embedded" : ""}`}>
+      {!embedded && (
+        <div className="row">
+          <h2>Order summary</h2>
+          <span className="eyebrow muted">
+            {cart.count} {cart.count === 1 ? "jacket" : "jackets"}
+          </span>
+        </div>
+      )}
       <div className="checkout-items">
         {cart.lines.map((line) => {
           const p = cart.lookupProduct(line.productId);
@@ -101,12 +111,12 @@ export function CheckoutSummary() {
       </div>
 
       <div className="promo-box">
-        <label htmlFor="checkout-promo" className="eyebrow muted">
+        <label htmlFor={promoId} className="eyebrow muted">
           Discount code
         </label>
         <div className="promo-row">
           <input
-            id="checkout-promo"
+            id={promoId}
             type="text"
             placeholder="Enter code"
             maxLength={32}
@@ -161,16 +171,24 @@ export function CheckoutSummary() {
           <span>-{money(cart.discount.discountAmount)}</span>
         </div>
       )}
-      <div className="row small muted">
-        <span>Delivery charge</span>
-        <span>Confirmed by phone</span>
+      <div className="row small">
+        <span>Nationwide delivery</span>
+        <span className={deliveryFee === 0 ? "success-text" : undefined}>
+          {deliveryFee === 0 ? "Free" : money(deliveryFee)}
+        </span>
       </div>
+      {freeGap > 0 && (
+        <p className="small muted" style={{ marginTop: 4 }}>
+          Free delivery on orders of {money(FREE_DELIVERY_THRESHOLD_PKR)} or
+          more.
+        </p>
+      )}
       <div className="row summary-total">
-        <span className="serif">Estimated total</span>
+        <span className="serif">Final total (COD)</span>
         <span className="serif">{money(payable)}</span>
       </div>
       <p className="small muted">
-        Cash on Delivery. Orders are verified before dispatch.
+        Cash on Delivery. Pay {money(payable)} when your parcel arrives.
       </p>
       <Link className="text-link" to="/cart">
         ← Back to bag

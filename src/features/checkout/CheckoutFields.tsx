@@ -5,10 +5,12 @@ export function CheckoutFields({
   values,
   errors,
   onChange,
+  onPhoneBlur,
 }: {
   values: CheckoutValues;
   errors: Record<string, string>;
   onChange: (key: keyof CheckoutValues, value: string) => void;
+  onPhoneBlur?: () => void;
 }) {
   return (
     <>
@@ -39,6 +41,7 @@ export function CheckoutFields({
             maxLength={25}
             value={values.phone}
             error={errors.phone}
+            onBlur={onPhoneBlur}
             onChange={(event) => onChange("phone", event.target.value)}
           />
           <Input
@@ -54,8 +57,8 @@ export function CheckoutFields({
           />
         </div>
         <p className="small muted">
-          We will call or message your phone number to verify your order and
-          confirm the delivery charge before dispatch.
+          We will call or WhatsApp this number to confirm your size and address
+          before dispatch.
         </p>
       </section>
       <section className="checkout-section">

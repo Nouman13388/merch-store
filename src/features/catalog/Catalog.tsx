@@ -36,6 +36,10 @@ export function Catalog({
       sort: "featured",
     });
 
+  const visibleCategories = categories.filter(
+    (c) => c === "All" || products.some((p) => p.category === c),
+  );
+
   return (
     <div className="container catalog-page">
       <div className="page-title">
@@ -43,15 +47,16 @@ export function Catalog({
         <h1>Leather Jackets.</h1>
         <div className="row catalog-intro">
           <p className="muted">
-            Clean-cut everyday silhouettes and motorsport racing editions.
-            <br className="desktop-only" /> Cash on delivery across Pakistan.
+            Premium matte PU leather jackets with quilted polyester lining.
+            <br className="desktop-only" /> Cash on delivery across Pakistan ·
+            Rs. 250 shipping (Free over Rs. 10,000).
           </p>
           <span className="eyebrow muted">
             Collection / {products.length} jackets
           </span>
         </div>
         <div className="category-chips">
-          {categories.map((category) => (
+          {visibleCategories.map((category) => (
             <Chip
               key={category}
               selected={search.category === category}

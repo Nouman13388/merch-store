@@ -3,9 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { products as fallbackProducts } from "../../data/products";
 import type { Product } from "../../data/products";
 import {
+  materialSummary,
   paymentCopy,
   returnsCopy,
   shippingCopy,
+  sizeChartRows,
   whatsappUrl,
 } from "../../data/site";
 import { Image } from "../../components/ui/Image";
@@ -80,16 +82,20 @@ export function ProductDetail({
               </div>
             )}
             <p className="muted small">
-              Need exact chest or length measurements?{" "}
+              Check the{" "}
+              <a className="inline-link" href="#size-chart">
+                measurement size chart below
+              </a>{" "}
+              before ordering, or{" "}
               <a
                 className="inline-link"
                 href={whatsappUrl(
-                  `Salam! Can you share measurements for ${product.name}?`,
+                  `Salam! Can you help me confirm the right size for ${product.name}?`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Message us on WhatsApp
+                ask on WhatsApp
               </a>
               .
             </p>
@@ -121,8 +127,7 @@ export function ProductDetail({
                 <li>
                   {product.inStock ? (
                     <>
-                      <strong>{shippingCopy}</strong> · Delivery charge
-                      confirmed before dispatch
+                      <strong>{shippingCopy}</strong>
                     </>
                   ) : (
                     <>
@@ -132,6 +137,9 @@ export function ProductDetail({
                   )}
                 </li>
                 <li>
+                  <strong>Material:</strong> {materialSummary}
+                </li>
+                <li>
                   <strong>{paymentCopy}</strong> · No card required online
                 </li>
                 <li>
@@ -139,8 +147,48 @@ export function ProductDetail({
                 </li>
               </ul>
             </div>
-            <Accordion title="Description & details" open>
+            <Accordion title="Size chart & fit guide" open>
+              <div id="size-chart" className="size-chart-block">
+                <p className="small muted">
+                  Garment measurements in inches (measured flat, ±0.5&quot;
+                  tolerance). Wearing over a hoodie or thick sweater? Size up by
+                  one.
+                </p>
+                <div className="size-chart-wrap">
+                  <table className="size-chart-table">
+                    <thead>
+                      <tr>
+                        <th>Size</th>
+                        <th>Garment Chest</th>
+                        <th>Length</th>
+                        <th>Shoulder</th>
+                        <th>Sleeve</th>
+                        <th>Best For</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sizeChartRows.map((row) => (
+                        <tr key={row.size}>
+                          <td>
+                            <strong>{row.size}</strong>
+                          </td>
+                          <td>{row.chest}</td>
+                          <td>{row.length}</td>
+                          <td>{row.shoulder}</td>
+                          <td>{row.sleeve}</td>
+                          <td>{row.fit}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </Accordion>
+            <Accordion title="Description, material & details" open>
               <p>{product.details}</p>
+              <p className="small muted" style={{ marginTop: 10 }}>
+                <strong>Material &amp; lining:</strong> {materialSummary}.
+              </p>
               {product.features.length > 0 && (
                 <ul className="feature-list">
                   {product.features.map((item) => (
@@ -148,13 +196,6 @@ export function ProductDetail({
                   ))}
                 </ul>
               )}
-            </Accordion>
-            <Accordion title="Fit & sizing guidance">
-              <p>
-                Order your usual shirt or jacket size for a clean fit over a
-                T-shirt. Wearing it over a hoodie or thick sweater? Pick one
-                size up from your usual size.
-              </p>
             </Accordion>
             <Accordion title="Care instructions">
               <ul className="feature-list">

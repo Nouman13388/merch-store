@@ -35,7 +35,8 @@ export function Contact() {
       focusFirstError(next, "contact");
       return;
     }
-    const text = `Salam Red.Line! (${result.data.subject})\nName: ${result.data.name}\nEmail: ${result.data.email}\n\n${result.data.message}`;
+    const emailLine = result.data.email ? `\nEmail: ${result.data.email}` : "";
+    const text = `Salam Red.Line! (${result.data.subject})\nName: ${result.data.name}${emailLine}\n\n${result.data.message}`;
     setWaHref(whatsappUrl(text));
     setValues({ ...empty });
     setErrors({});
@@ -115,10 +116,10 @@ export function Contact() {
             />
             <Input
               id="contact-email"
-              label="Email address"
-              required
+              label="Email address (optional)"
               type="email"
               autoComplete="email"
+              placeholder="Optional — reply happens on WhatsApp"
               maxLength={254}
               value={values.email}
               error={errors.email}

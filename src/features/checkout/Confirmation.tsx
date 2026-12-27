@@ -33,7 +33,7 @@ export function Confirmation() {
         </h1>
         <p className="muted">
           {receipt
-            ? "Thank you for ordering with Red.Line Clothing. Our team will review your details and contact you by phone or WhatsApp to confirm your order and delivery charge before dispatch."
+            ? "Thank you for ordering with Red.Line Clothing. Our team will review your details and contact you by phone or WhatsApp to confirm your order before dispatch."
             : "Place a Cash on Delivery order from the shop to view your order summary here."}
         </p>
       </div>
@@ -45,8 +45,8 @@ export function Confirmation() {
           <strong>Next step: Phone / WhatsApp verification.</strong>
           <p className="muted">
             Submitting an order does not dispatch it immediately. Once we
-            confirm your size, address, and delivery fee with you, delivery
-            takes 4 to 5 days across Pakistan.
+            confirm your size and delivery address with you, delivery takes 4 to
+            5 days across Pakistan.
           </p>
         </div>
       </div>
@@ -104,13 +104,19 @@ export function Confirmation() {
                 <span>-{money(receipt.discountAmount)}</span>
               </div>
             )}
+            <div className="row small muted" style={{ paddingTop: 10 }}>
+              <span>Nationwide delivery</span>
+              <span className={receipt.deliveryFee === 0 ? "success-text" : undefined}>
+                {receipt.deliveryFee === 0 ? "Free" : money(receipt.deliveryFee)}
+              </span>
+            </div>
             <div className="summary-total row">
-              <span className="serif">Payable COD total</span>
+              <span className="serif">Final COD total</span>
               <span className="serif">{money(receipt.total)}</span>
             </div>
             <p className="small muted">
-              Delivery charge is confirmed before shipping. Keep your order ID{" "}
-              <strong>{receipt.reference}</strong> for reference.
+              Keep your order ID <strong>{receipt.reference}</strong> for
+              reference. Pay {money(receipt.total)} in cash on delivery.
             </p>
           </section>
         </>

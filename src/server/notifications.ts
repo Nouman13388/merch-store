@@ -15,6 +15,7 @@ export type OrderNotificationPayload = {
   subtotal: number;
   discountCode?: string;
   discountAmount?: number;
+  deliveryFee?: number;
   total?: number;
   items: OrderItemSnapshot[];
   createdAt: string;
@@ -83,6 +84,8 @@ export async function notifyOrderCreated(
   const jobs: Promise<void>[] = [];
 
   const payable = order.total ?? order.subtotal;
+  const deliveryFee = order.deliveryFee ?? 0;
+  const deliveryText = deliveryFee === 0 ? "Free" : money(deliveryFee);
   const discountLine =
     order.discountAmount && order.discountAmount > 0
       ? `<br/><strong>Discount (${escHtml(order.discountCode || "PROMO")}):</strong> -${escHtml(money(order.discountAmount))}`
@@ -106,7 +109,7 @@ export async function notifyOrderCreated(
           ${order.note ? `<strong>Note:</strong> ${escHtml(order.note)}<br/>` : ""}</p>
           <h3>Items</h3>
           <ul>${renderItemsHtml(order.items)}</ul>
-          <p><strong>Subtotal:</strong> ${escHtml(money(order.subtotal))}${discountLine}<br/><strong>Total (excluding delivery):</strong> ${escHtml(money(payable))}</p>
+          <p><strong>Subtotal:</strong> ${escHtml(money(order.subtotal))}${discountLine}<br/><strong>Delivery:</strong> ${escHtml(deliveryText)}<br/><strong>Final COD Total:</strong> ${escHtml(money(payable))}</p>
           <p>Review and confirm this order in the admin portal before dispatch.</p>
         `,
       }),
@@ -121,10 +124,10 @@ export async function notifyOrderCreated(
         subject: `${siteName}: Order ${order.id} Received (Pending Confirmation)`,
         html: `
           <h2>Thank you for your order, ${escHtml(order.customerName)}.</h2>
-          <p>We have received your Cash on Delivery order <strong>${escHtml(order.id)}</strong>. It is currently <strong>pending confirmation</strong>—our team will contact you on <strong>${escHtml(order.phone)}</strong> to confirm your details and delivery charge before dispatch.</p>
+          <p>We have received your Cash on Delivery order <strong>${escHtml(order.id)}</strong>. It is currently <strong>pending confirmation</strong>—our team will contact you on <strong>${escHtml(order.phone)}</strong> to verify your order before dispatch.</p>
           <h3>Order summary</h3>
           <ul>${renderItemsHtml(order.items)}</ul>
-          <p><strong>Subtotal:</strong> ${escHtml(money(order.subtotal))}${discountLine}<br/><strong>Estimated total (COD):</strong> ${escHtml(money(payable))}</p>
+          <p><strong>Subtotal:</strong> ${escHtml(money(order.subtotal))}${discountLine}<br/><strong>Delivery:</strong> ${escHtml(deliveryText)}<br/><strong>Final COD Total:</strong> ${escHtml(money(payable))}</p>
           <p>Delivery takes 4 to 5 days across Pakistan after confirmation.</p>
         `,
       }),

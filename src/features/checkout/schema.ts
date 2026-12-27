@@ -14,6 +14,10 @@ export const checkoutSchema = z
       .string()
       .trim()
       .max(25, "Phone number is too long")
+      .regex(
+        /^[+\d\s\-()]+$/,
+        "Use digits only (e.g. 0300 1234567)",
+      )
       .refine((value) => {
         const digits = value.replace(/\D/g, "");
         return digits.length >= 10 && digits.length <= 15;

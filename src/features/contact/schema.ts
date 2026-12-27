@@ -11,7 +11,10 @@ export const contactSchema = z
       .string()
       .trim()
       .max(254, "Email is too long")
-      .email("Enter a valid email address"),
+      .refine(
+        (value) => value === "" || z.email().safeParse(value).success,
+        "Enter a valid email address",
+      ),
     subject: z.enum(
       [
         "Sizing & measurements",

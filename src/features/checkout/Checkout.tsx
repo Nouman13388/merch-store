@@ -9,6 +9,8 @@ import { useOrder } from "./OrderProvider";
 import { CheckoutSummary } from "./CheckoutSummary";
 import { CheckoutFields } from "./CheckoutFields";
 import { PaymentPlaceholder } from "./PaymentPlaceholder";
+import { calculateDeliveryFee } from "../../data/site";
+import { money } from "../../lib/money";
 import { formErrors, focusFirstError } from "../../lib/formErrors";
 import { trackCodOrderLead, trackInitiateCheckout } from "../../lib/pixel";
 
@@ -54,9 +56,36 @@ export function Checkout() {
     }
   }, [cart.ready, cart.lines, cart.count, cart.subtotal]);
 
+  const netMerch = Math.max(
+    0,
+    cart.subtotal - (cart.discount?.discountAmount ?? 0),
+  );
+  const deliveryFee = calculateDeliveryFee(netMerch);
+  const finalPayable = netMerch + deliveryFee;
+
   const change = (field: keyof CheckoutValues, value: string) => {
     setValues((v) => ({ ...v, [field]: value }));
+    if (field === "phone") {
+      if (value.trim() && !/^[+\d\s\-()]+$/.test(value)) {
+        setErrors((e) => ({
+          ...e,
+          phone: "Use digits only (e.g. 0300 1234567)",
+        }));
+        return;
+      }
+    }
     setErrors((e) => ({ ...e, [field]: "" }));
+  };
+
+  const blurPhone = () => {
+    if (!values.phone.trim()) return;
+    const res = checkoutSchema.shape.phone.safeParse(values.phone);
+    if (!res.success) {
+      setErrors((e) => ({
+        ...e,
+        phone: res.error.issues[0]?.message || "Enter a valid phone number",
+      }));
+    }
   };
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -128,31 +157,51 @@ export function Checkout() {
           </Link>
         </div>
       ) : (
-        <div className="checkout-grid">
-          <form noValidate onSubmit={submit}>
-            <CheckoutFields values={values} errors={errors} onChange={change} />
-            <PaymentPlaceholder />
-            {errors.submit && (
-              <p role="alert" className="error-text">
-                {errors.submit}
+        <>
+          <details className="mobile-checkout-summary">
+            <summary>
+              <span>
+                Order summary ({cart.count}{" "}
+                {cart.count === 1 ? "jacket" : "jackets"})
+              </span>
+              <strong>{money(finalPayable)}</strong>
+            </summary>
+            <div className="mobile-checkout-summary-body">
+              <CheckoutSummary embedded />
+            </div>
+          </details>
+          <div className="checkout-grid">
+            <form noValidate onSubmit={submit}>
+              <CheckoutFields
+                values={values}
+                errors={errors}
+                onChange={change}
+                onPhoneBlur={blurPhone}
+              />
+              <PaymentPlaceholder />
+              {errors.submit && (
+                <p role="alert" className="error-text">
+                  {errors.submit}
+                </p>
+              )}
+              <Button
+                type="submit"
+                className={`full-width ${submitting ? "is-loading-btn" : ""}`}
+                disabled={submitting || !cart.ready || !confirmationReady}
+              >
+                {submitting
+                  ? "Submitting your order…"
+                  : `Place COD order · ${money(finalPayable)} →`}
+              </Button>
+              <p className="small muted checkout-footer-note">
+                Includes {deliveryFee === 0 ? "free nationwide delivery" : `${money(deliveryFee)} delivery`}. Your order starts as Pending Confirmation until verified by our team.
               </p>
-            )}
-            <Button
-              type="submit"
-              className={`full-width ${submitting ? "is-loading-btn" : ""}`}
-              disabled={submitting || !cart.ready || !confirmationReady}
-            >
-              {submitting
-                ? "Submitting your order…"
-                : `Place COD order · ${cart.count} ${cart.count === 1 ? "item" : "items"} →`}
-            </Button>
-            <p className="small muted checkout-footer-note">
-              Your order starts as Pending Confirmation until verified by our
-              team.
-            </p>
-          </form>
-          <CheckoutSummary />
-        </div>
+            </form>
+            <div className="desktop-checkout-summary">
+              <CheckoutSummary />
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

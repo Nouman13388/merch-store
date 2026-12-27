@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { currencyCode } from "../data/site";
+import { calculateDeliveryFee, currencyCode } from "../data/site";
 import { rawLineSchema } from "../features/cart/model";
 import { evaluateDiscount } from "../features/checkout/discountModel";
 import { checkoutSchema } from "../features/checkout/schema";
@@ -122,7 +122,9 @@ export const createOrderFn = createServerFn({ method: "POST" })
       discountId = rule!.id;
     }
 
-    const finalTotal = Math.max(0, subtotal - discountAmount);
+    const netMerchTotal = Math.max(0, subtotal - discountAmount);
+    const deliveryFee = calculateDeliveryFee(netMerchTotal);
+    const finalTotal = netMerchTotal + deliveryFee;
     const reference = generateOrderReference();
     const now = new Date().toISOString();
     const metaEventId = data.metaEventId || `cod-${reference}`;
@@ -210,6 +212,7 @@ export const createOrderFn = createServerFn({ method: "POST" })
         subtotal,
         discountCode,
         discountAmount,
+        deliveryFee,
         total: finalTotal,
         items,
         createdAt: now,
@@ -229,6 +232,7 @@ export const createOrderFn = createServerFn({ method: "POST" })
       subtotal,
       discountCode,
       discountAmount,
+      deliveryFee,
       total: finalTotal,
       metaEventId,
     };

@@ -41,6 +41,7 @@ export type OrderReceipt = {
   subtotal: number;
   discountCode: string;
   discountAmount: number;
+  deliveryFee: number;
   total: number;
   metaEventId: string;
 };

@@ -2,12 +2,21 @@ import { Link } from "@tanstack/react-router";
 import { useCart } from "./CartProvider";
 import { CartItems } from "./CartItems";
 import { money } from "../../lib/money";
-import { paymentCopy, returnsCopy, shippingCopy } from "../../data/site";
+import {
+  calculateDeliveryFee,
+  FREE_DELIVERY_THRESHOLD_PKR,
+  paymentCopy,
+  returnsCopy,
+  shippingCopy,
+} from "../../data/site";
 import { ProductCard } from "../../components/ui/ProductCard";
 import { Icon } from "../../components/ui/Icon";
 
 export function CartPage() {
   const cart = useCart();
+  const deliveryFee = calculateDeliveryFee(cart.subtotal);
+  const freeGap = Math.max(0, FREE_DELIVERY_THRESHOLD_PKR - cart.subtotal);
+  const total = cart.subtotal + deliveryFee;
   return (
     <div className="container cart-page">
       <Link className="text-link" to="/shop">
@@ -53,24 +62,32 @@ export function CartPage() {
           </div>
           <aside className="order-summary">
             <p className="eyebrow muted">Order summary</p>
-            <h2>Estimated total</h2>
+            <h2>Payable total</h2>
             <div className="row">
               <span>Merchandise subtotal</span>
               <span>{money(cart.subtotal)}</span>
             </div>
-            <div className="row muted small">
-              <span>Delivery</span>
-              <span>Confirmed before dispatch</span>
+            <div className="row small">
+              <span>Nationwide delivery</span>
+              <span className={deliveryFee === 0 ? "success-text" : undefined}>
+                {deliveryFee === 0 ? "Free" : money(deliveryFee)}
+              </span>
             </div>
+            <p className="small muted" style={{ marginTop: 4 }}>
+              {freeGap === 0
+                ? "You qualify for free delivery across Pakistan."
+                : `Add ${money(freeGap)} more for free nationwide delivery.`}
+            </p>
             <div className="summary-total row">
-              <span className="serif">Total (PKR)</span>
-              <span className="serif">{money(cart.subtotal)}</span>
+              <span className="serif">Final total (COD)</span>
+              <span className="serif">{money(total)}</span>
             </div>
             <Link className="button full-width" to="/checkout">
               Continue to COD checkout <Icon name="arrow" />
             </Link>
             <p className="summary-disclaimer small muted">
-              No card required. Pay in cash when your parcel arrives.
+              No card required. Pay {money(total)} in cash when your parcel
+              arrives.
             </p>
           </aside>
         </div>

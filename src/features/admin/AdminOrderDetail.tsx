@@ -213,8 +213,34 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
               <span>-{money(Number(data.order.discount_amount))}</span>
             </div>
           )}
+          <div className="row small muted">
+            <span>Delivery</span>
+            <span>
+              {Math.max(
+                0,
+                payable -
+                  Math.max(
+                    0,
+                    Number(data.order.subtotal) -
+                      (Number(data.order.discount_amount) || 0),
+                  ),
+              ) === 0
+                ? "Free"
+                : money(
+                    Math.max(
+                      0,
+                      payable -
+                        Math.max(
+                          0,
+                          Number(data.order.subtotal) -
+                            (Number(data.order.discount_amount) || 0),
+                        ),
+                    ),
+                  )}
+            </span>
+          </div>
           <div className="row">
-            <strong>Payable COD total</strong>
+            <strong>Final COD total</strong>
             <strong>{money(payable)}</strong>
           </div>
         </div>

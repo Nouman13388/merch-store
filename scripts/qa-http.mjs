@@ -4,17 +4,17 @@ import { mkdir, writeFile, readFile } from "node:fs/promises";
 const base = process.argv[2] || "http://127.0.0.1:4173";
 assert.match(base, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/, "Use a local preview URL");
 
-const { products } = await import("../src/data/products.ts");
+const { activeSeedProducts } = await import("../src/data/products.ts");
 const cases = [
   ...["/", "/shop", "/cart", "/checkout", "/order-confirmation", "/about", "/contact", "/admin/login"].map(
     (path) => ({ path, status: 200 }),
   ),
-  ...products.map((p) => ({ path: `/shop/${p.slug}`, status: 200, isPdp: true })),
+  ...activeSeedProducts.map((p) => ({ path: `/shop/${p.slug}`, status: 200, isPdp: true })),
   { path: "/does-not-exist", status: 404 },
   { path: "/shop/missing-jacket", status: 404 },
   { path: "/shop?category=Clean%20Leather&size=M&color=Black&maxPrice=7000", status: 200, count: 1 },
   { path: "/shop?category=Racing&color=Green", status: 200, count: 0 },
-  { path: "/shop?category=Nope&sort=broken&maxPrice=garbage", status: 200, count: products.length },
+  { path: "/shop?category=Nope&sort=broken&maxPrice=garbage", status: 200, count: activeSeedProducts.length },
 ];
 
 const result = [];

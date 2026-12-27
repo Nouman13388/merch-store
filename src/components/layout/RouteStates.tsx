@@ -49,26 +49,26 @@ export function NotFound() {
           <div className="category-grid">
             {[
               {
-                category: "Clean Leather" as const,
-                title: "Clean Leather",
+                search: { color: "Burgundy" },
+                title: "Burgundy Leather",
                 image: products[0].images[0],
               },
               {
-                category: "Clean Leather" as const,
-                title: "Black Essentials",
+                search: { color: "Black" },
+                title: "Jet Black Leather",
                 image: products[1].images[0],
               },
               {
-                category: "Racing" as const,
-                title: "Racing Collection",
-                image: products[5].images[0],
+                search: { color: "Green" },
+                title: "Forest Green",
+                image: products[2].images[0],
               },
             ].map((item) => (
               <Link
                 key={item.title}
                 className="category-card"
                 to="/shop"
-                search={{ category: item.category }}
+                search={item.search}
               >
                 <Image image={item.image} />
                 <div>

@@ -5,7 +5,15 @@
 - **Stack:** TanStack Start + React 19 + TypeScript + Cloudflare Workers + Cloudflare D1 + Better Auth (`kysely-d1`, Web Crypto `PBKDF2-SHA256`)
 - **Cloudflare Worker:** `redline-store` (`https://redlineclothing.store` / `https://redline-store.m-nabeelakbar030.workers.dev`)
 - **Cloudflare Account ID:** `8fc823f6d0dbc83453dbbec20ba149f5`
-- **D1 Database:** `redline-orders` (APAC, ID `f86989fb-5686-4c55-8da8-74c892a19a89`, binding `DB`, migrations `0001_init.sql`, `0002_meta_attribution.sql`, `0003_catalog_discounts.sql`)
+- **D1 Database:** `redline-orders` (APAC, ID `f86989fb-5686-4c55-8da8-74c892a19a89`, binding `DB`, migrations `0001_init.sql`, `0002_meta_attribution.sql`, `0003_catalog_discounts.sql`, `0004_product_audit_fixes.sql`)
+- **Pre-Ads Storefront Audit Fixes (2026-12-27):**
+  - Racing collection (6 items) set to `draft` in D1 (Meta Ads safe) and Classic (`Black`) / Grid (`Pink & White`) metadata fixed.
+  - Material specs clarified as **Premium PU (faux) leather with quilted polyester lining** across product cards, PDP details, and FAQ.
+  - Measurement-based **Size Chart** (S–XL chest, length, shoulder, sleeve in inches) added to every PDP.
+  - Transparent nationwide delivery fee: **Rs. 250** flat (**Free over Rs. 10,000**) calculated consistently across Cart Drawer, `/cart`, `/checkout`, `createOrderFn`, Order Confirmation, Order Emails, and Admin Order Detail.
+  - Order note persisted in `localStorage` (`redline-note-v1`); Contact form email made optional; Checkout phone field rejects alphabetic input immediately & server-side.
+  - Mobile `/cart` items compacted (~135px tall); Mobile `/checkout` uses a 1-line collapsible top summary so delivery form fields appear immediately above the fold.
+  - Canonical `www.redlineclothing.store` -> `redlineclothing.store` 301 redirect added in `src/start.ts` (attach `www.redlineclothing.store` Custom Domain in Cloudflare Workers to activate).
 - **Rate Limits:** `CHECKOUT_LIMITER` (5 req / 60s), `AUTH_LIMITER` (10 req / 60s)
 - **Media Config:** Single source of truth in `src/data/media.ts` (`MEDIA_BASE_URL` + fixed logical keys)
 - **Admin Portal (Isolated Shell):** `/admin/*` uses a dedicated Shopify-style Admin Shell (`AdminShell.tsx`, desktop sidebar + mobile slide-out drawer) completely decoupled from storefront `<Header />`, `<Footer />`, and `<CartDrawer />`.

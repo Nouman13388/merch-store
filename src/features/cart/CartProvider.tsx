@@ -6,12 +6,14 @@ import {
   useEffect,
   useCallback,
 } from "react";
-import { products as staticProducts } from "../../data/products";
+import { activeSeedProducts, products as staticProducts } from "../../data/products";
 import type { Product } from "../../data/products";
 import { listStoreProductsFn } from "../../server/catalog";
 import { cartKey, cartReducer, restoreCart, cartSubtotal } from "./model";
 import type { CartAction, CartLine } from "./model";
 import { Toast } from "../../components/ui/Toast";
+
+const NOTE_KEY = "redline-note-v1";
 
 export type AppliedDiscount = {
   code: string;
@@ -40,7 +42,7 @@ type CartContextValue = {
 const Context = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [catalog, setCatalog] = useState<readonly Product[]>(staticProducts);
+  const [catalog, setCatalog] = useState<readonly Product[]>(activeSeedProducts);
   const [lines, dispatch] = useReducer(cartReducer, []);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
@@ -56,7 +58,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     const hydrate = async () => {
-      let liveCatalog: readonly Product[] = staticProducts;
+      let liveCatalog: readonly Product[] = activeSeedProducts;
       try {
         const fetched = await listStoreProductsFn();
         if (active && fetched.length) {
@@ -73,6 +75,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           lines: restoreCart(localStorage.getItem(cartKey), liveCatalog),
           catalog: liveCatalog,
         });
+        const savedNote = localStorage.getItem(NOTE_KEY);
+        if (typeof savedNote === "string") {
+          setNote(savedNote.slice(0, 500));
+        }
       } catch {
         /* Session-only bag remains usable */
       }
@@ -87,6 +93,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           lines: restoreCart(event.newValue, catalog),
           catalog,
         });
+      } else if (event.key === NOTE_KEY) {
+        setNote((event.newValue ?? "").slice(0, 500));
       }
     };
     window.addEventListener("storage", update);
@@ -105,6 +113,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
     }
   }, [lines, ready]);
+
+  useEffect(() => {
+    if (ready) {
+      try {
+        if (note) {
+          localStorage.setItem(NOTE_KEY, note.slice(0, 500));
+        } else {
+          localStorage.removeItem(NOTE_KEY);
+        }
+      } catch {
+        /* Storage may be full or blocked */
+      }
+    }
+  }, [note, ready]);
 
   const lookupProduct = useCallback(
     (id: string) =>

@@ -9,6 +9,11 @@ import {
   generateOrderReference,
   orderStatusSchema,
 } from "../src/features/checkout/orderModel.ts";
+import {
+  calculateDeliveryFee,
+  DELIVERY_FEE_PKR,
+  FREE_DELIVERY_THRESHOLD_PKR,
+} from "../src/data/site.ts";
 import { contactSchema } from "../src/features/contact/schema.ts";
 
 const values = {
@@ -20,12 +25,14 @@ const values = {
   website: "",
 };
 
-test("COD checkout validates Pakistani phone, optional email, honeypot, and rejects card fields", () => {
+test("COD checkout validates Pakistani phone, rejects letters, optional email, honeypot, and rejects card fields", () => {
   assert.equal(checkoutSchema.safeParse(emptyCheckout).success, false);
   assert.equal(checkoutSchema.safeParse(values).success, true);
   assert.equal(checkoutSchema.safeParse({ ...values, email: "" }).success, true);
   for (const value of [
     { ...values, phone: "12345" },
+    { ...values, phone: "abc03001234567" },
+    { ...values, phone: "call me now" },
     { ...values, email: "not-an-email" },
     { ...values, city: " " },
     { ...values, address: "short" },
@@ -36,7 +43,7 @@ test("COD checkout validates Pakistani phone, optional email, honeypot, and reje
     assert.equal(checkoutSchema.safeParse(value).success, false);
 });
 
-test("contact validates trimmed text, email, subject and message boundaries", () => {
+test("contact validates trimmed text, optional email, subject and message boundaries", () => {
   const contact = {
     name: "Ali",
     email: "ali@example.com",
@@ -44,6 +51,7 @@ test("contact validates trimmed text, email, subject and message boundaries", ()
     message: "Please share chest size for L in Burgundy jacket.",
   };
   assert.equal(contactSchema.safeParse(contact).success, true);
+  assert.equal(contactSchema.safeParse({ ...contact, email: "" }).success, true);
   for (const value of [
     { ...contact, name: " " },
     { ...contact, email: "invalid" },
@@ -53,6 +61,14 @@ test("contact validates trimmed text, email, subject and message boundaries", ()
     { ...contact, extra: "reject" },
   ])
     assert.equal(contactSchema.safeParse(value).success, false);
+});
+
+test("delivery fee is Rs. 250 nationwide and free at Rs. 10,000+", () => {
+  assert.equal(calculateDeliveryFee(0), 0);
+  assert.equal(calculateDeliveryFee(6500), DELIVERY_FEE_PKR);
+  assert.equal(calculateDeliveryFee(9999), DELIVERY_FEE_PKR);
+  assert.equal(calculateDeliveryFee(FREE_DELIVERY_THRESHOLD_PKR), 0);
+  assert.equal(calculateDeliveryFee(13000), 0);
 });
 
 test("server order builder computes authoritative PKR totals and order statuses", () => {
