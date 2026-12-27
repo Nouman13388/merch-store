@@ -8,7 +8,10 @@ import {
   ORDER_STATUS_LABELS,
 } from "../checkout/orderModel";
 import type { OrderStatus } from "../checkout/orderModel";
-import { updateAdminOrderStatusFn } from "../../server/orders";
+import {
+  retryAdminOrderCapiFn,
+  updateAdminOrderStatusFn,
+} from "../../server/orders";
 import type { AdminOrderDetail as OrderDetailData } from "../../server/orders";
 
 function customerWhatsappLink(phone: string, orderId: string, name: string) {
@@ -25,6 +28,7 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
   const router = useRouter();
   const [status, setStatus] = useState<OrderStatus>(data.order.status);
   const [saving, setSaving] = useState(false);
+  const [retryingCapi, setRetryingCapi] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
 
@@ -56,6 +60,28 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleRetryCapi() {
+    if (retryingCapi) return;
+    setRetryingCapi(true);
+    setFeedback("");
+    setError("");
+    try {
+      const res = await retryAdminOrderCapiFn({ data: { id: data.order.id } });
+      if (res.error) {
+        setError(`Meta CAPI: ${res.error}`);
+      } else {
+        setFeedback("Meta CAPI events synced.");
+      }
+      await router.invalidate();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not retry Meta CAPI.",
+      );
+    } finally {
+      setRetryingCapi(false);
     }
   }
 
@@ -165,9 +191,48 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
           </form>
           <p className="small muted">
             Moving to <strong>Confirmed</strong> automatically deducts product
-            stock in D1 (and triggers Meta CAPI Purchase if configured).
+            stock in D1 and fires Meta CAPI <code>OrderConfirmed</code> (and{" "}
+            <code>Purchase</code> unless <code>META_PURCHASE_STAGE=completed</code>).
             Cancelling a confirmed order automatically restores stock.
           </p>
+          <div className="adm-capi-box">
+            <p className="eyebrow muted">Meta CAPI &amp; attribution</p>
+            <div className="adm-row-actions">
+              <span
+                className={`status-pill ${data.order.meta_lead_sent ? "status-confirmed" : "status-cancelled"}`}
+              >
+                Lead: {data.order.meta_lead_sent ? "Sent" : "Pending"}
+              </span>
+              <span
+                className={`status-pill ${data.order.meta_confirmed_sent ? "status-confirmed" : "status-cancelled"}`}
+              >
+                Confirmed: {data.order.meta_confirmed_sent ? "Sent" : "Pending"}
+              </span>
+              <span
+                className={`status-pill ${data.order.meta_purchase_sent ? "status-confirmed" : "status-cancelled"}`}
+              >
+                Purchase: {data.order.meta_purchase_sent ? "Sent" : "Pending"}
+              </span>
+            </div>
+            {(data.order.utm_campaign || data.order.utm_source || data.order.fbclid) && (
+              <p className="small muted">
+                Source: {data.order.utm_source || "direct"} · Campaign:{" "}
+                {data.order.utm_campaign || "—"}
+                {data.order.utm_content ? ` · Ad: ${data.order.utm_content}` : ""}
+              </p>
+            )}
+            {data.order.meta_capi_error && (
+              <p className="small error-text">{data.order.meta_capi_error}</p>
+            )}
+            <Button
+              secondary
+              className="adm-btn-sm"
+              disabled={retryingCapi}
+              onClick={handleRetryCapi}
+            >
+              {retryingCapi ? "Syncing…" : "Retry Meta CAPI"}
+            </Button>
+          </div>
         </section>
       </div>
 

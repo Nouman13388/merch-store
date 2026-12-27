@@ -12,7 +12,11 @@ import { PaymentPlaceholder } from "./PaymentPlaceholder";
 import { calculateDeliveryFee } from "../../data/site";
 import { money } from "../../lib/money";
 import { formErrors, focusFirstError } from "../../lib/formErrors";
-import { trackCodOrderLead, trackInitiateCheckout } from "../../lib/pixel";
+import {
+  createEventId,
+  trackCodOrderLead,
+  trackInitiateCheckout,
+} from "../../lib/pixel";
 
 export function Checkout() {
   const router = useRouter();
@@ -44,6 +48,12 @@ export function Checkout() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const inFlight = useRef(false);
+  const attemptIdRef = useRef(createEventId());
+
+  // Rotate checkout idempotency key only when the cart contents/discount change
+  useEffect(() => {
+    attemptIdRef.current = createEventId();
+  }, [cart.lines, cart.discount?.code]);
 
   useEffect(() => {
     if (cart.ready && cart.lines.length > 0 && !trackedCheckout.current) {
@@ -101,19 +111,24 @@ export function Checkout() {
     inFlight.current = true;
     setSubmitting(true);
     try {
+      const idempotencyKey = attemptIdRef.current;
+      const metaEventId = `cod-${idempotencyKey}`;
       const receipt = await submitOrder(
         result.data,
         cart.lines,
         cart.note,
         cart.discount?.code ?? "",
+        idempotencyKey,
+        metaEventId,
       );
-      // Fire COD Lead event (NOT Purchase—Purchase fires server-side only after admin confirms).
+      // Fire COD Lead event (deduplicated with server CAPI Lead via identical metaEventId).
       trackCodOrderLead(
         receipt.metaEventId,
         receipt.lines.map((l) => l.productId),
         receipt.lines.reduce((n, l) => n + l.qty, 0),
         receipt.total,
       );
+      attemptIdRef.current = createEventId();
       order.setReceipt(receipt);
       setValues({ ...emptyCheckout });
       setErrors({});

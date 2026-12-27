@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useRouterState } from "@tanstack/react-router";
+import { captureAttribution } from "../../lib/attribution";
 import { trackPageView } from "../../lib/pixel";
 
 export function RouteFocus() {
@@ -7,6 +8,7 @@ export function RouteFocus() {
   const initial = useRef(true);
 
   useEffect(() => {
+    captureAttribution();
     trackPageView(pathname);
     if (initial.current) {
       initial.current = false;

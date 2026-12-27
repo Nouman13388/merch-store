@@ -9,7 +9,7 @@ import {
 } from "../checkout/orderModel";
 import type { OrderStatus } from "../checkout/orderModel";
 import { exportAdminOrdersCsvFn } from "../../server/orders";
-import type { AdminOrderRow } from "../../server/orders";
+import type { AdminOrderRow, CampaignPerformanceRow } from "../../server/orders";
 
 export function AdminOrders({
   status,
@@ -18,6 +18,7 @@ export function AdminOrders({
   totalOrders,
   confirmedRevenue,
   orders,
+  campaigns = [],
   onFilterChange,
 }: {
   status: "all" | OrderStatus;
@@ -26,6 +27,7 @@ export function AdminOrders({
   totalOrders: number;
   confirmedRevenue: number;
   orders: AdminOrderRow[];
+  campaigns?: CampaignPerformanceRow[];
   onFilterChange: (next: { status?: "all" | OrderStatus; q?: string }) => void;
 }) {
   const [searchInput, setSearchInput] = useState(query);
@@ -213,6 +215,63 @@ export function AdminOrders({
             </tbody>
           </table>
         </div>
+      )}
+
+      {campaigns.length > 0 && (
+        <section className="admin-card stack">
+          <div className="row">
+            <div>
+              <p className="eyebrow muted">Meta Ads &amp; UTM attribution</p>
+              <h2>Campaign performance</h2>
+            </div>
+            <a
+              className="text-link small"
+              href="/feed/meta.xml"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Meta Catalog XML feed ↗
+            </a>
+          </div>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Source</th>
+                  <th>Submitted</th>
+                  <th>Confirmed</th>
+                  <th>Delivered</th>
+                  <th>Cancel %</th>
+                  <th>Confirmed Rev.</th>
+                  <th>Delivered Rev.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {campaigns.map((c) => {
+                  const cancelPct =
+                    c.submitted > 0
+                      ? Math.round((c.cancelled / c.submitted) * 100)
+                      : 0;
+                  return (
+                    <tr key={`${c.campaign}-${c.source}`}>
+                      <td>
+                        <strong>{c.campaign}</strong>
+                      </td>
+                      <td className="small muted">{c.source}</td>
+                      <td>{c.submitted}</td>
+                      <td>{c.confirmed}</td>
+                      <td>{c.delivered}</td>
+                      <td>{cancelPct}%</td>
+                      <td>{money(c.confirmedRevenue)}</td>
+                      <td>{money(c.deliveredRevenue)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
     </div>
   );

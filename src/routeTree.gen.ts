@@ -28,6 +28,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminResetPasswordRouteImport } from './routes/admin.reset-password'
 import { Route as AdminSecurityRouteImport } from './routes/admin.security'
+import { Route as FeedMetaDotxmlRouteImport } from './routes/feed.meta[.]xml'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
@@ -130,6 +131,11 @@ const AdminSecurityRoute = AdminSecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => AdminRoute,
 } as any)
+const FeedMetaDotxmlRoute = FeedMetaDotxmlRouteImport.update({
+  id: '/feed/meta.xml',
+  path: '/feed/meta.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/admin/products': typeof AdminProductsRouteWithChildren
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/security': typeof AdminSecurityRoute
+  '/feed/meta.xml': typeof FeedMetaDotxmlRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/shop/': typeof ShopIndexRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/security': typeof AdminSecurityRoute
+  '/feed/meta.xml': typeof FeedMetaDotxmlRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/admin': typeof AdminIndexRoute
   '/shop': typeof ShopIndexRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/admin/products': typeof AdminProductsRouteWithChildren
   '/admin/reset-password': typeof AdminResetPasswordRoute
   '/admin/security': typeof AdminSecurityRoute
+  '/feed/meta.xml': typeof FeedMetaDotxmlRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/shop/': typeof ShopIndexRoute
@@ -261,6 +270,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/reset-password'
     | '/admin/security'
+    | '/feed/meta.xml'
     | '/shop/$slug'
     | '/admin/'
     | '/shop/'
@@ -285,6 +295,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/reset-password'
     | '/admin/security'
+    | '/feed/meta.xml'
     | '/shop/$slug'
     | '/admin'
     | '/shop'
@@ -312,6 +323,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/reset-password'
     | '/admin/security'
+    | '/feed/meta.xml'
     | '/shop/$slug'
     | '/admin/'
     | '/shop/'
@@ -333,6 +345,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ShopRoute: typeof ShopRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  FeedMetaDotxmlRoute: typeof FeedMetaDotxmlRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSecurityRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/feed/meta.xml': {
+      id: '/feed/meta.xml'
+      path: '/feed/meta.xml'
+      fullPath: '/feed/meta.xml'
+      preLoaderRoute: typeof FeedMetaDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/': {
       id: '/shop/'
       path: '/'
@@ -580,6 +600,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   ShopRoute: ShopRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  FeedMetaDotxmlRoute: FeedMetaDotxmlRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,4 +1,5 @@
 import { createOrderFn } from "../../server/orders";
+import { readAttribution } from "../../lib/attribution";
 import { createEventId } from "../../lib/pixel";
 import type { CartLine } from "../cart/model";
 import type { OrderReceipt } from "./orderModel";
@@ -11,8 +12,10 @@ export async function submitOrder(
   lines: CartLine[],
   note = "",
   discountCode = "",
+  idempotencyKey = "",
+  metaEventId = createEventId(),
 ): Promise<OrderReceipt> {
-  const metaEventId = createEventId();
+  const attribution = readAttribution();
   return createOrderFn({
     data: {
       values,
@@ -20,6 +23,8 @@ export async function submitOrder(
       note,
       discountCode,
       metaEventId,
+      idempotencyKey,
+      attribution,
     },
   });
 }

@@ -80,6 +80,15 @@ assert.ok(
     robotsText.includes("Sitemap: https://redlineclothing.store/sitemap.xml"),
 );
 
+// Verify Meta Product Catalog XML feed
+const feed = await fetch(base + "/feed/meta.xml");
+assert.equal(feed.status, 200);
+const feedText = await feed.text();
+assert.ok(
+  feedText.includes('xmlns:g="http://base.google.com/ns/1.0"') &&
+    feedText.includes("<g:id>rl-burgundy</g:id>"),
+);
+
 // Verify server-side admin protection redirects unauthenticated users
 const adminRes = await fetch(base + "/admin", { redirect: "manual" });
 assert.ok([302, 307].includes(adminRes.status), `Expected redirect on /admin, got ${adminRes.status}`);

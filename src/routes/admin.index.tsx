@@ -54,6 +54,7 @@ function AdminIndexPage() {
       totalOrders={data.totalOrders}
       confirmedRevenue={data.confirmedRevenue}
       orders={data.orders}
+      campaigns={data.campaigns}
       onFilterChange={(next) => {
         const nextStatus = next.status ?? activeStatus;
         const nextQ = next.q !== undefined ? next.q : activeQuery;

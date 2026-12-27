@@ -13,15 +13,25 @@ declare global {
   interface Window {
     fbq?: FbqFn;
     _fbq?: FbqFn;
+    __REDLINE_META__?: { pixelId?: string };
   }
 }
 
-const pixelId =
+const buildPixelId =
   typeof import.meta !== "undefined" &&
   typeof import.meta.env !== "undefined" &&
   typeof import.meta.env.VITE_META_PIXEL_ID === "string"
     ? import.meta.env.VITE_META_PIXEL_ID.trim()
     : "";
+
+function getActivePixelId(): string {
+  if (buildPixelId) return buildPixelId;
+  if (typeof window !== "undefined") {
+    const runtimeId = window.__REDLINE_META__?.pixelId?.trim() ?? "";
+    if (runtimeId) return runtimeId;
+  }
+  return "";
+}
 
 let initialized = false;
 let lastTrackedPath = "";
@@ -29,7 +39,8 @@ let lastViewedProduct = "";
 let lastViewedAt = 0;
 
 export function isPixelEnabled(): boolean {
-  return Boolean(pixelId) && /^\d{5,20}$/.test(pixelId);
+  const id = getActivePixelId();
+  return Boolean(id) && /^\d{5,20}$/.test(id);
 }
 
 export function createEventId(): string {
@@ -64,7 +75,9 @@ export function initMetaPixel(): void {
     document.head.appendChild(script);
   }
 
-  window.fbq("init", pixelId);
+  const id = getActivePixelId();
+  if (!id) return;
+  window.fbq("init", id);
 }
 
 function track(

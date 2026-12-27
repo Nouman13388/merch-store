@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getCookie, getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { calculateDeliveryFee, currencyCode } from "../data/site";
+import { attributionSchema, emptyAttribution } from "../lib/attribution";
 import { rawLineSchema } from "../features/cart/model";
 import { evaluateDiscount } from "../features/checkout/discountModel";
 import { checkoutSchema } from "../features/checkout/schema";
@@ -20,7 +21,12 @@ import { getAdminSession, requireAdmin } from "./auth";
 import { ensureProductsSeeded, getProductMapByIds } from "./catalog";
 import { findDiscountByCode } from "./discounts";
 import { getEnv } from "./env";
-import { sendMetaConfirmedPurchase } from "./metaCapi";
+import {
+  getPurchaseTriggerStage,
+  sendMetaCodLead,
+  sendMetaConfirmedPurchase,
+  sendMetaOrderConfirmed,
+} from "./metaCapi";
 import { notifyOrderCreated } from "./notifications";
 import {
   enforceRateLimit,
@@ -36,6 +42,8 @@ const createOrderInputSchema = z
     note: z.string().trim().max(500).default(""),
     discountCode: z.string().trim().max(32).default(""),
     metaEventId: z.string().trim().max(80).default(""),
+    idempotencyKey: z.string().trim().max(80).default(""),
+    attribution: attributionSchema.optional().default(emptyAttribution),
   })
   .strict();
 
@@ -54,16 +62,38 @@ export type AdminOrderRow = {
   total: number;
   stock_deducted: number;
   currency: string;
+  idempotency_key?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  fbclid?: string;
+  landing_page?: string;
   meta_event_id: string;
   meta_fbp?: string;
   meta_fbc?: string;
   meta_source_url?: string;
   client_ip?: string;
   client_ua?: string;
+  meta_lead_sent?: number;
+  meta_confirmed_sent?: number;
   meta_purchase_sent: number;
+  meta_capi_error?: string;
   created_at: string;
   updated_at: string;
   item_count?: number;
+};
+
+export type CampaignPerformanceRow = {
+  campaign: string;
+  source: string;
+  submitted: number;
+  confirmed: number;
+  delivered: number;
+  cancelled: number;
+  confirmedRevenue: number;
+  deliveredRevenue: number;
 };
 
 export type AdminOrderDetail = {
@@ -95,6 +125,64 @@ export const createOrderFn = createServerFn({ method: "POST" })
       throw new Error(
         "Too many order attempts. Please wait a minute and try again.",
       );
+    }
+
+    // Checkout idempotency: prevent duplicate COD orders & duplicate conversions on retries
+    if (data.idempotencyKey) {
+      const existing = await env.DB.prepare(
+        `SELECT * FROM orders WHERE idempotency_key = ?1 LIMIT 1`,
+      )
+        .bind(data.idempotencyKey)
+        .first<AdminOrderRow>();
+      if (existing) {
+        const existingItems = await env.DB.prepare(
+          `SELECT product_id, product_name, size, color, qty, unit_price, line_total
+           FROM order_items WHERE order_id = ?1 ORDER BY id ASC`,
+        )
+          .bind(existing.id)
+          .all<{
+            product_id: string;
+            product_name: string;
+            size: string;
+            color: string;
+            qty: number;
+            unit_price: number;
+            line_total: number;
+          }>();
+        const snapItems: OrderItemSnapshot[] = (existingItems.results ?? []).map(
+          (r) => ({
+            productId: r.product_id,
+            productName: r.product_name,
+            size: r.size,
+            color: r.color,
+            qty: Number(r.qty),
+            unitPrice: Number(r.unit_price),
+            lineTotal: Number(r.line_total),
+          }),
+        );
+        const payable = orderPayableTotal(existing);
+        const net = Math.max(
+          0,
+          Number(existing.subtotal) - (Number(existing.discount_amount) || 0),
+        );
+        return {
+          reference: existing.id,
+          status: existing.status,
+          lines: snapItems.map((i) => ({
+            productId: i.productId,
+            size: i.size,
+            color: i.color,
+            qty: i.qty,
+          })),
+          items: snapItems,
+          subtotal: Number(existing.subtotal),
+          discountCode: existing.discount_code || "",
+          discountAmount: Number(existing.discount_amount) || 0,
+          deliveryFee: Math.max(0, payable - net),
+          total: payable,
+          metaEventId: existing.meta_event_id,
+        };
+      }
     }
 
     // Load live product pricing & stock from D1
@@ -132,12 +220,13 @@ export const createOrderFn = createServerFn({ method: "POST" })
     const metaFbc = (getCookie("_fbc") || "").slice(0, 200);
     const metaSourceUrl = (request.headers.get("Referer") || "").slice(0, 300);
     const clientUa = (request.headers.get("User-Agent") || "").slice(0, 300);
+    const attr = data.attribution ?? emptyAttribution;
 
     const statements: D1PreparedStatement[] = [
       env.DB.prepare(
         `INSERT INTO orders
-          (id, status, customer_name, phone, email, city, address, note, subtotal, discount_code, discount_amount, total, stock_deducted, currency, meta_event_id, meta_fbp, meta_fbc, meta_source_url, client_ip, client_ua, meta_purchase_sent, created_at, updated_at)
-         VALUES (?1, 'pending', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, ?12, ?13, ?14, ?15, ?16, ?17, ?18, 0, ?19, ?19)`,
+          (id, status, customer_name, phone, email, city, address, note, subtotal, discount_code, discount_amount, total, stock_deducted, currency, idempotency_key, utm_source, utm_medium, utm_campaign, utm_content, utm_term, fbclid, landing_page, meta_event_id, meta_fbp, meta_fbc, meta_source_url, client_ip, client_ua, meta_lead_sent, meta_confirmed_sent, meta_purchase_sent, meta_capi_error, created_at, updated_at)
+         VALUES (?1, 'pending', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, 0, 0, 0, '', ?27, ?27)`,
       ).bind(
         reference,
         data.values.fullName,
@@ -151,6 +240,14 @@ export const createOrderFn = createServerFn({ method: "POST" })
         discountAmount,
         finalTotal,
         currencyCode,
+        data.idempotencyKey,
+        attr.utmSource,
+        attr.utmMedium,
+        attr.utmCampaign,
+        attr.utmContent,
+        attr.utmTerm,
+        attr.fbclid,
+        attr.landingPage,
         metaEventId,
         metaFbp,
         metaFbc,
@@ -199,8 +296,10 @@ export const createOrderFn = createServerFn({ method: "POST" })
       );
     }
 
-    try {
-      await notifyOrderCreated(env, {
+    // Fire server-side CAPI Lead (deduplicated with browser Pixel Lead via metaEventId)
+    // and send order confirmation emails in parallel — neither blocks checkout completion.
+    const [, leadResult] = await Promise.allSettled([
+      notifyOrderCreated(env, {
         id: reference,
         status: "pending",
         customerName: data.values.fullName,
@@ -216,12 +315,35 @@ export const createOrderFn = createServerFn({ method: "POST" })
         total: finalTotal,
         items,
         createdAt: now,
-      });
-    } catch (error) {
-      console.error("Order notification error", {
-        reference,
-        error: error instanceof Error ? error.message : "unknown",
-      });
+      }),
+      sendMetaCodLead(env, {
+        id: reference,
+        eventId: metaEventId,
+        metaFbp,
+        metaFbc,
+        fbclid: attr.fbclid,
+        metaSourceUrl,
+        clientIp: ip.slice(0, 64),
+        clientUa,
+        phone: data.values.phone,
+        email: data.values.email,
+        city: data.values.city,
+        value: finalTotal,
+        items,
+      }),
+    ]);
+
+    if (leadResult.status === "fulfilled" && !leadResult.value.skipped) {
+      await env.DB.prepare(
+        `UPDATE orders SET meta_lead_sent = ?1, meta_capi_error = ?2 WHERE id = ?3`,
+      )
+        .bind(
+          leadResult.value.ok ? 1 : 0,
+          leadResult.value.ok ? "" : (leadResult.value.error ?? ""),
+          reference,
+        )
+        .run()
+        .catch(() => {});
     }
 
     return {
@@ -315,11 +437,41 @@ export const listAdminOrdersFn = createServerFn({ method: "GET" })
       binds.length ? stmt.bind(...binds) : stmt
     ).all<AdminOrderRow>();
 
+    const campaignsRes = await env.DB.prepare(
+      `SELECT
+         COALESCE(NULLIF(utm_campaign, ''), '(direct / organic)') as campaign,
+         COALESCE(NULLIF(utm_source, ''), 'direct') as source,
+         COUNT(*) as submitted,
+         SUM(CASE WHEN status IN ('confirmed', 'processing', 'completed') THEN 1 ELSE 0 END) as confirmed,
+         SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as delivered,
+         SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled,
+         COALESCE(SUM(CASE WHEN status IN ('confirmed', 'processing', 'completed') THEN (CASE WHEN total > 0 THEN total ELSE subtotal END) ELSE 0 END), 0) as confirmedRevenue,
+         COALESCE(SUM(CASE WHEN status = 'completed' THEN (CASE WHEN total > 0 THEN total ELSE subtotal END) ELSE 0 END), 0) as deliveredRevenue
+       FROM orders
+       GROUP BY campaign, source
+       ORDER BY submitted DESC
+       LIMIT 20`,
+    ).all<CampaignPerformanceRow>();
+
+    const campaigns: CampaignPerformanceRow[] = (campaignsRes.results ?? []).map(
+      (r) => ({
+        campaign: r.campaign,
+        source: r.source,
+        submitted: Number(r.submitted) || 0,
+        confirmed: Number(r.confirmed) || 0,
+        delivered: Number(r.delivered) || 0,
+        cancelled: Number(r.cancelled) || 0,
+        confirmedRevenue: Number(r.confirmedRevenue) || 0,
+        deliveredRevenue: Number(r.deliveredRevenue) || 0,
+      }),
+    );
+
     return {
       counts,
       totalOrders,
       confirmedRevenue,
       orders: ordersResult.results ?? [],
+      campaigns,
     };
   });
 
@@ -467,41 +619,187 @@ export const updateAdminOrderStatusFn = createServerFn({ method: "POST" })
 
     await env.DB.batch(batch);
 
-    // Fire server-side Meta CAPI Purchase ONCE when admin confirms a COD order.
-    let metaPurchaseSent = Boolean(existing.meta_purchase_sent);
-    if (data.status === "confirmed" && !existing.meta_purchase_sent) {
-      const sent = await sendMetaConfirmedPurchase(env, {
-        id: existing.id,
-        metaEventId: existing.meta_event_id,
-        metaFbp: existing.meta_fbp,
-        metaFbc: existing.meta_fbc,
-        metaSourceUrl: existing.meta_source_url,
-        clientIp: existing.client_ip,
-        clientUa: existing.client_ua,
-        phone: existing.phone,
-        email: existing.email,
-        city: existing.city,
-        subtotal: orderPayableTotal(existing),
-        items,
-      });
+    // Fire server-side Meta CAPI lifecycle events:
+    // - OrderConfirmed once when admin verifies/confirms a COD order
+    // - Purchase once when order reaches configured META_PURCHASE_STAGE ("confirmed" default, or "completed")
+    const capiCtx = {
+      id: existing.id,
+      eventId: existing.meta_event_id,
+      metaFbp: existing.meta_fbp,
+      metaFbc: existing.meta_fbc,
+      fbclid: existing.fbclid,
+      metaSourceUrl: existing.meta_source_url,
+      clientIp: existing.client_ip,
+      clientUa: existing.client_ua,
+      phone: existing.phone,
+      email: existing.email,
+      city: existing.city,
+      value: orderPayableTotal(existing),
+      items,
+    };
 
-      if (sent) {
-        metaPurchaseSent = true;
-        await env.DB.prepare(
-          `UPDATE orders SET meta_purchase_sent = 1 WHERE id = ?1`,
-        )
-          .bind(data.id)
-          .run();
+    let metaConfirmedSent = Boolean(existing.meta_confirmed_sent);
+    let metaPurchaseSent = Boolean(existing.meta_purchase_sent);
+    let capiError = existing.meta_capi_error || "";
+
+    if (
+      (data.status === "confirmed" ||
+        data.status === "processing" ||
+        data.status === "completed") &&
+      !metaConfirmedSent
+    ) {
+      const res = await sendMetaOrderConfirmed(env, capiCtx);
+      if (res.ok) {
+        metaConfirmedSent = true;
+        capiError = "";
+      } else if (!res.skipped && res.error) {
+        capiError = res.error;
       }
     }
+
+    const purchaseStage = getPurchaseTriggerStage(env);
+    const shouldFirePurchase =
+      !metaPurchaseSent &&
+      (purchaseStage === "completed"
+        ? data.status === "completed"
+        : data.status === "confirmed" || data.status === "completed");
+
+    if (shouldFirePurchase) {
+      const res = await sendMetaConfirmedPurchase(env, capiCtx);
+      if (res.ok) {
+        metaPurchaseSent = true;
+        capiError = "";
+      } else if (!res.skipped && res.error) {
+        capiError = res.error;
+      }
+    }
+
+    await env.DB.prepare(
+      `UPDATE orders
+       SET meta_confirmed_sent = ?1, meta_purchase_sent = ?2, meta_capi_error = ?3
+       WHERE id = ?4`,
+    )
+      .bind(
+        metaConfirmedSent ? 1 : 0,
+        metaPurchaseSent ? 1 : 0,
+        capiError,
+        data.id,
+      )
+      .run();
 
     return {
       id: data.id,
       status: data.status,
       stockDeducted: nextStockDeducted,
       updatedAt: now,
+      metaConfirmedSent,
       metaPurchaseSent,
+      metaCapiError: capiError,
     };
+  });
+
+export const retryAdminOrderCapiFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => orderIdSchema.parse(raw))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const env = getEnv();
+    const request = getRequest();
+    if (!isAllowedOrigin(request, env)) {
+      throw new Error("Invalid request origin.");
+    }
+
+    const existing = await env.DB.prepare(
+      `SELECT * FROM orders WHERE id = ?1 LIMIT 1`,
+    )
+      .bind(data.id)
+      .first<AdminOrderRow>();
+    if (!existing) throw new Error("Order not found.");
+
+    const itemsRes = await env.DB.prepare(
+      `SELECT product_id, product_name, size, color, qty, unit_price, line_total
+       FROM order_items WHERE order_id = ?1`,
+    )
+      .bind(data.id)
+      .all<{
+        product_id: string;
+        product_name: string;
+        size: string;
+        color: string;
+        qty: number;
+        unit_price: number;
+        line_total: number;
+      }>();
+    const items: OrderItemSnapshot[] = (itemsRes.results ?? []).map((r) => ({
+      productId: r.product_id,
+      productName: r.product_name,
+      size: r.size,
+      color: r.color,
+      qty: Number(r.qty),
+      unitPrice: Number(r.unit_price),
+      lineTotal: Number(r.line_total),
+    }));
+
+    const capiCtx = {
+      id: existing.id,
+      eventId: existing.meta_event_id || `cod-${existing.id}`,
+      metaFbp: existing.meta_fbp,
+      metaFbc: existing.meta_fbc,
+      fbclid: existing.fbclid,
+      metaSourceUrl: existing.meta_source_url,
+      clientIp: existing.client_ip,
+      clientUa: existing.client_ua,
+      phone: existing.phone,
+      email: existing.email,
+      city: existing.city,
+      value: orderPayableTotal(existing),
+      items,
+    };
+
+    let leadSent = Boolean(existing.meta_lead_sent);
+    let confirmedSent = Boolean(existing.meta_confirmed_sent);
+    let purchaseSent = Boolean(existing.meta_purchase_sent);
+    let lastError = "";
+
+    if (!leadSent) {
+      const r = await sendMetaCodLead(env, capiCtx);
+      if (r.ok) leadSent = true;
+      else if (r.error) lastError = r.error;
+    }
+    const isConfirmedPlus =
+      existing.status === "confirmed" ||
+      existing.status === "processing" ||
+      existing.status === "completed";
+    if (isConfirmedPlus && !confirmedSent) {
+      const r = await sendMetaOrderConfirmed(env, capiCtx);
+      if (r.ok) confirmedSent = true;
+      else if (r.error) lastError = r.error;
+    }
+    const purchaseStage = getPurchaseTriggerStage(env);
+    const eligiblePurchase =
+      purchaseStage === "completed"
+        ? existing.status === "completed"
+        : existing.status === "confirmed" || existing.status === "completed";
+    if (eligiblePurchase && !purchaseSent) {
+      const r = await sendMetaConfirmedPurchase(env, capiCtx);
+      if (r.ok) purchaseSent = true;
+      else if (r.error) lastError = r.error;
+    }
+
+    await env.DB.prepare(
+      `UPDATE orders
+       SET meta_lead_sent = ?1, meta_confirmed_sent = ?2, meta_purchase_sent = ?3, meta_capi_error = ?4
+       WHERE id = ?5`,
+    )
+      .bind(
+        leadSent ? 1 : 0,
+        confirmedSent ? 1 : 0,
+        purchaseSent ? 1 : 0,
+        lastError,
+        data.id,
+      )
+      .run();
+
+    return { leadSent, confirmedSent, purchaseSent, error: lastError };
   });
 
 export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
@@ -514,7 +812,8 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
       data.status === "all"
         ? env.DB.prepare(
             `SELECT o.id, o.status, o.customer_name, o.phone, o.email, o.city, o.address, o.note,
-                    o.subtotal, o.discount_code, o.discount_amount, o.total, o.created_at,
+                    o.subtotal, o.discount_code, o.discount_amount, o.total,
+                    o.utm_source, o.utm_medium, o.utm_campaign, o.utm_content, o.fbclid, o.created_at,
                     GROUP_CONCAT(oi.product_name || ' (' || oi.color || '/' || oi.size || ' x' || oi.qty || ')', '; ') as items_summary
              FROM orders o
              LEFT JOIN order_items oi ON oi.order_id = o.id
@@ -524,7 +823,8 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
           )
         : env.DB.prepare(
             `SELECT o.id, o.status, o.customer_name, o.phone, o.email, o.city, o.address, o.note,
-                    o.subtotal, o.discount_code, o.discount_amount, o.total, o.created_at,
+                    o.subtotal, o.discount_code, o.discount_amount, o.total,
+                    o.utm_source, o.utm_medium, o.utm_campaign, o.utm_content, o.fbclid, o.created_at,
                     GROUP_CONCAT(oi.product_name || ' (' || oi.color || '/' || oi.size || ' x' || oi.qty || ')', '; ') as items_summary
              FROM orders o
              LEFT JOIN order_items oi ON oi.order_id = o.id
@@ -549,6 +849,11 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
           discount_code: string;
           discount_amount: number;
           total: number;
+          utm_source: string;
+          utm_medium: string;
+          utm_campaign: string;
+          utm_content: string;
+          fbclid: string;
           created_at: string;
           items_summary: string | null;
         }>()
@@ -568,6 +873,11 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
       "Discount Code",
       "Discount (PKR)",
       "Total (PKR)",
+      "UTM Source",
+      "UTM Medium",
+      "UTM Campaign",
+      "UTM Content",
+      "fbclid",
       "Note",
     ];
     const lines = [
@@ -587,6 +897,11 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
           r.discount_code || "",
           r.discount_amount || 0,
           orderPayableTotal(r),
+          r.utm_source || "",
+          r.utm_medium || "",
+          r.utm_campaign || "",
+          r.utm_content || "",
+          r.fbclid || "",
           r.note,
         ]
           .map(safeCsvCell)

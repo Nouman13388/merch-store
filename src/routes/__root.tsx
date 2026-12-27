@@ -7,6 +7,7 @@ import {
 import { metaDomainVerification, siteDescription } from "../data/site";
 import { faviconHref } from "../components/ui/BrandLogo";
 import { organizationJsonLd } from "../lib/meta";
+import { getPublicMetaConfigFn } from "../server/metaConfig";
 import css from "../styles/base.css?url";
 import { RouteFocus } from "../components/layout/RouteFocus";
 import { NotFound } from "../components/layout/RouteStates";
@@ -17,26 +18,32 @@ import { CartProvider } from "../features/cart/CartProvider";
 import { CartDrawer } from "../features/cart/CartDrawer";
 
 export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "description", content: siteDescription },
-      { name: "theme-color", content: "#c8102e" },
-      ...(metaDomainVerification
-        ? [
-            {
-              name: "facebook-domain-verification",
-              content: metaDomainVerification,
-            },
-          ]
-        : []),
-    ],
-    links: [
-      { rel: "icon", href: faviconHref },
-      { rel: "stylesheet", href: css },
-    ],
-  }),
+  staleTime: Infinity,
+  loader: async () => getPublicMetaConfigFn(),
+  head: ({ loaderData }) => {
+    const verification =
+      loaderData?.domainVerification || metaDomainVerification;
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "description", content: siteDescription },
+        { name: "theme-color", content: "#c8102e" },
+        ...(verification
+          ? [
+              {
+                name: "facebook-domain-verification",
+                content: verification,
+              },
+            ]
+          : []),
+      ],
+      links: [
+        { rel: "icon", href: faviconHref },
+        { rel: "stylesheet", href: css },
+      ],
+    };
+  },
   shellComponent: Document,
   notFoundComponent: NotFound,
 });
@@ -58,12 +65,20 @@ function RouteProgressBar() {
 
 function Document({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const metaConfig = Route.useLoaderData();
   const isAdmin = pathname.startsWith("/admin");
 
   return (
     <html lang="en" data-theme="redline">
       <head>
         <HeadContent />
+        {!isAdmin && metaConfig?.pixelId && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `window.__REDLINE_META__=${JSON.stringify({ pixelId: metaConfig.pixelId })};`,
+            }}
+          />
+        )}
         {!isAdmin && (
           <script
             type="application/ld+json"
