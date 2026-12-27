@@ -70,7 +70,12 @@ const catalog: ProductSeed[] = [
     stockCount: 50,
     colors: ["Burgundy"],
     colorTags: ["Burgundy", "Brown"],
-    media: ["burgundyPrimary", "burgundySecondary"],
+    media: [
+      "burgundyPrimary",
+      "burgundyWomen",
+      "burgundyCloseup",
+      "burgundyCollar",
+    ],
     subtitle: "Deep burgundy finish with contrast metal zip",
     details:
       "Deep burgundy leather jacket with a clean shirt collar, contrast metal zip, straight hem and cuffs, and two slanted front pockets.",
@@ -86,7 +91,14 @@ const catalog: ProductSeed[] = [
     inStock: true,
     stockCount: 50,
     colors: ["Black"],
-    media: ["blackPrimary", "blackSecondary"],
+    media: [
+      "blackPrimary",
+      "blackBack",
+      "blackCollarCuff",
+      "blackPocket",
+      "blackShoulder",
+      "blackLining",
+    ],
     subtitle: "Quilted inner lining and snap-tab cuffs",
     details:
       "Jet black leather jacket with a shirt collar, full-length metal zip, snap tabs at the cuffs, two slanted welt pockets, and a quilted inner lining.",
@@ -107,7 +119,7 @@ const catalog: ProductSeed[] = [
     compareAtPrice: 10000,
     inStock: false,
     colors: ["Green"],
-    media: ["forestPrimary", "heroEditorial"],
+    media: ["forestPrimary", "forestCloseup"],
     subtitle: "Dark green leather with tonal stitching",
     details:
       "Clean dark green leather jacket with a shirt collar, full-length metal zip, and tonal panel stitching.",
@@ -122,7 +134,7 @@ const catalog: ProductSeed[] = [
     compareAtPrice: 10000,
     inStock: false,
     colors: ["Brown"],
-    media: ["espressoPrimary", "heroEditorial"],
+    media: ["espressoPrimary", "espressoCloseup"],
     subtitle: "Rich dark brown silhouette with metal zip",
     details:
       "Clean dark brown espresso leather jacket with a shirt collar, metal zip, and tonal stitching.",
@@ -138,7 +150,7 @@ const catalog: ProductSeed[] = [
     inStock: false,
     colors: ["Cognac"],
     colorTags: ["Cognac", "Brown"],
-    media: ["cognacPrimary", "heroEditorial"],
+    media: ["cognacPrimary", "cognacCloseup"],
     subtitle: "Warm tan brown leather with slanted pockets",
     details:
       "Clean tan brown cognac leather jacket with a shirt collar, metal zip, and tonal stitching.",
@@ -154,7 +166,7 @@ const catalog: ProductSeed[] = [
     inStock: false,
     colors: ["Red"],
     colorTags: ["Red", "Black"],
-    media: ["classicPrimary", "journalLookbook"],
+    media: ["classicFront", "classicBack"],
     subtitle: "Diagonal racing band & white chest piping",
     details:
       "Red leather bomber with a black diagonal band, white piping, gauge emblem on the back, and Red.Line embroidery across the chest.",
@@ -170,7 +182,7 @@ const catalog: ProductSeed[] = [
     inStock: false,
     colors: ["Black"],
     colorTags: ["Black", "Red"],
-    media: ["nightPrimary", "journalLookbook"],
+    media: ["nightFront", "nightBack"],
     subtitle: "Black bomber with red yoke lines",
     details:
       "Black leather bomber featuring a red yoke, contrast stripe piping, and a large Red.Line gauge emblem across the back.",
@@ -186,7 +198,7 @@ const catalog: ProductSeed[] = [
     inStock: false,
     colors: ["Red"],
     colorTags: ["Red", "White", "Black"],
-    media: ["triPrimary", "journalLookbook"],
+    media: ["triFront", "triBack"],
     subtitle: "Three-tone V-panel motorsport cut",
     details:
       "Black, white, and red panels cut in a sharp V front and back, with RED.LINE lettering across the white panel.",
@@ -201,7 +213,7 @@ const catalog: ProductSeed[] = [
     compareAtPrice: 10000,
     inStock: false,
     colors: ["Black"],
-    media: ["riderPrimary", "journalLookbook"],
+    media: ["riderFront", "riderBack"],
     subtitle: "Contrast V piping & sleeve embroidery",
     details:
       "Black leather bomber with contrast orange V piping, gauge emblem on the back, and Red.Line embroidered down both sleeves.",
@@ -217,7 +229,7 @@ const catalog: ProductSeed[] = [
     inStock: false,
     colors: ["White"],
     colorTags: ["White", "Red"],
-    media: ["stormPrimary", "journalLookbook"],
+    media: ["stormFront", "stormBack"],
     subtitle: "White bomber with red & black diagonal slashes",
     details:
       "White leather bomber with red and black diagonal slashes at the hem, red piping, and black ribbed trims.",
@@ -233,7 +245,7 @@ const catalog: ProductSeed[] = [
     inStock: false,
     colors: ["Black"],
     colorTags: ["Black", "White"],
-    media: ["gridPrimary", "journalLookbook"],
+    media: ["gridFront", "gridBack"],
     subtitle: "Chequered racing band edged in red",
     details:
       "Black leather bomber featuring a chequered racing band wrapped around the body and edged in signature Red.Line crimson.",

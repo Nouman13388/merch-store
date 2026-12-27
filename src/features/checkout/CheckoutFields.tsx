@@ -45,7 +45,7 @@ export function CheckoutFields({
             label="Email address (optional)"
             type="email"
             autoComplete="email"
-            placeholder="Optional receipt email"
+            placeholder="you@example.com"
             maxLength={254}
             value={values.email}
             error={errors.email}

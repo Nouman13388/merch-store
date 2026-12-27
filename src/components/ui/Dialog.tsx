@@ -32,7 +32,7 @@ export function Dialog({
     return () => {
       dialog.close();
       document.body.style.overflow = overflow;
-      if (previous && previous.isConnected) {
+      if (previous && previous !== document.body && previous.isConnected) {
         previous.focus();
       } else if (fallbackFocusSelector) {
         document.querySelector<HTMLElement>(fallbackFocusSelector)?.focus();

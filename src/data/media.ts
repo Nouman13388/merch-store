@@ -21,99 +21,215 @@ export const MEDIA_BASE_URL = "/images";
 
 /**
  * Fixed logical image keys used across products and pages.
- * Drop your Red.Line image files into `public/images/` and update ONLY `file`
- * (and dimensions if needed) here—no component or product code changes required.
+ * All assets are sRGB-normalized, color-calibrated, sharp-YUV WebP files.
  */
 export const mediaConfig = {
+  // Editorial & Hero
   heroEditorial: {
-    file: "editorial.jpg", // e.g. "model-hero.jpg"
-    alt: "Model wearing a Red.Line burgundy leather jacket",
+    file: "model-hero-m.webp",
+    alt: "Model wearing the Red.Line Burgundy leather jacket over a black T-shirt",
+    width: 833,
+    height: 1200,
+  },
+  heroWide: {
+    file: "model-hero.webp",
+    alt: "Wide studio portrait of model in the Red.Line Burgundy leather jacket",
     width: 1600,
-    height: 2400,
+    height: 770,
   },
   journalLookbook: {
-    file: "lookbook.jpg", // e.g. "racing.jpg"
-    alt: "Red.Line leather jacket collection editorial lookbook",
-    width: 1600,
-    height: 1067,
+    file: "burgundy-w2.webp",
+    alt: "Close-up of the Red.Line Burgundy leather jacket collar and metal zip",
+    width: 1200,
+    height: 744,
   },
+  racingBanner: {
+    file: "racing.webp",
+    alt: "Red.Line Clothing Racing Collection lookbook banner",
+    width: 1600,
+    height: 800,
+  },
+
+  // Burgundy Leather Jacket (In Stock — 50 pcs)
   burgundyPrimary: {
-    file: "overshirt.jpg", // e.g. "burgundy-m1.jpg"
-    alt: "Deep burgundy leather jacket with shirt collar and contrast metal zip",
-    width: 900,
+    file: "burgundy-m1.webp",
+    alt: "Burgundy leather jacket with shirt collar and contrast metal zip on model",
+    width: 960,
     height: 1200,
   },
-  burgundySecondary: {
-    file: "lookbook.jpg", // e.g. "burgundy-w1.jpg"
-    alt: "Burgundy leather jacket styled on model",
-    width: 1600,
-    height: 1067,
+  burgundyWomen: {
+    file: "burgundy-w1.webp",
+    alt: "Burgundy leather jacket styled on female model",
+    width: 960,
+    height: 1200,
   },
+  burgundyCloseup: {
+    file: "burgundy-m2.webp",
+    alt: "Close-up leather texture and metal zip of the Burgundy leather jacket",
+    width: 961,
+    height: 1200,
+  },
+  burgundyCollar: {
+    file: "burgundy-w2.webp",
+    alt: "Collar and zip detail of the Burgundy leather jacket",
+    width: 1200,
+    height: 744,
+  },
+
+  // Black Leather Jacket (In Stock — 50 pcs)
   blackPrimary: {
-    file: "jacket.jpg", // e.g. "jet-m1.jpg"
-    alt: "Black leather jacket with shirt collar, metal zip, and quilted lining",
-    width: 900,
+    file: "jet-m1.webp",
+    alt: "Black leather jacket with shirt collar and metal zip on model",
+    width: 960,
     height: 1200,
   },
-  blackSecondary: {
-    file: "overshirt.jpg", // e.g. "black-2.jpg"
-    alt: "Back detail of the black leather jacket",
-    width: 900,
+  blackFront: {
+    file: "black-front.webp",
+    alt: "Front fit view of the Black leather jacket",
+    width: 1200,
+    height: 1072,
+  },
+  blackBack: {
+    file: "black-2.webp",
+    alt: "Back seam view of the Black leather jacket",
+    width: 960,
     height: 1200,
   },
+  blackCollarCuff: {
+    file: "black-1.webp",
+    alt: "Collar, metal zip, and snap-tab cuff detail of the Black leather jacket",
+    width: 960,
+    height: 1200,
+  },
+  blackPocket: {
+    file: "black-3.webp",
+    alt: "Slanted welt pocket, zip, and cuff detail of the Black leather jacket",
+    width: 960,
+    height: 1200,
+  },
+  blackShoulder: {
+    file: "black-4.webp",
+    alt: "Stitched shoulder seam detail of the Black leather jacket",
+    width: 960,
+    height: 1200,
+  },
+  blackLining: {
+    file: "black-5.webp",
+    alt: "Quilted inner lining of the Black leather jacket",
+    width: 960,
+    height: 1200,
+  },
+
+  // Clean Leather Coming Soon
   forestPrimary: {
-    file: "shirt.jpg", // e.g. "forest-m1.jpg"
-    alt: "Forest green leather jacket with tonal stitching and metal zip",
-    width: 900,
-    height: 600,
+    file: "forest-m1.webp",
+    alt: "Forest green leather jacket with shirt collar and metal zip on model",
+    width: 960,
+    height: 1200,
+  },
+  forestCloseup: {
+    file: "forest-m2.webp",
+    alt: "Close-up view of the Forest green leather jacket",
+    width: 961,
+    height: 1200,
   },
   espressoPrimary: {
-    file: "trouser.jpg", // e.g. "espresso-m1.jpg"
-    alt: "Espresso dark brown leather jacket with shirt collar",
-    width: 900,
-    height: 1350,
+    file: "espresso-m1.webp",
+    alt: "Espresso dark brown leather jacket with shirt collar on model",
+    width: 960,
+    height: 1200,
+  },
+  espressoCloseup: {
+    file: "espresso-m2.webp",
+    alt: "Close-up view of the Espresso dark brown leather jacket",
+    width: 961,
+    height: 1200,
   },
   cognacPrimary: {
-    file: "knit.jpg", // e.g. "cognac-m1.jpg"
-    alt: "Cognac tan brown leather jacket with slanted front pockets",
-    width: 900,
-    height: 1292,
+    file: "cognac-m1.webp",
+    alt: "Cognac tan brown leather jacket with slanted pockets on model",
+    width: 960,
+    height: 1200,
   },
-  classicPrimary: {
-    file: "tote.jpg", // e.g. "classic-f.webp"
-    alt: "Red.Line Classic red leather bomber jacket with black diagonal band",
-    width: 900,
-    height: 600,
+  cognacCloseup: {
+    file: "cognac-m2.webp",
+    alt: "Close-up view of the Cognac tan brown leather jacket",
+    width: 961,
+    height: 1200,
   },
-  nightPrimary: {
-    file: "jacket.jpg", // e.g. "night-f.webp"
-    alt: "Red.Line Night black leather bomber jacket with red yoke lines",
+
+  // Racing Collection (Coming Soon)
+  classicFront: {
+    file: "classic-f.webp",
+    alt: "Red.Line Classic racing leather jacket front view",
+    width: 1200,
+    height: 1200,
+  },
+  classicBack: {
+    file: "classic-b.webp",
+    alt: "Red.Line Classic racing leather jacket back view",
+    width: 1200,
+    height: 1200,
+  },
+  nightFront: {
+    file: "night-f.webp",
+    alt: "Red.Line Night racing leather jacket front view",
+    width: 960,
+    height: 1200,
+  },
+  nightBack: {
+    file: "night-b.webp",
+    alt: "Red.Line Night racing leather jacket back view",
     width: 900,
     height: 1200,
   },
-  triPrimary: {
-    file: "jersey.jpg", // e.g. "tri-f.webp"
-    alt: "Red.Line Tri-Color black, white, and red V-panel leather bomber jacket",
+  triFront: {
+    file: "tri-f.webp",
+    alt: "Red.Line Tri-Color racing leather jacket front view",
     width: 900,
-    height: 900,
+    height: 1200,
   },
-  riderPrimary: {
-    file: "linen.jpg", // e.g. "rider-f.webp"
-    alt: "Red.Line Rider black leather bomber with orange piping and sleeve lettering",
-    width: 900,
-    height: 1350,
+  triBack: {
+    file: "tri-b.webp",
+    alt: "Red.Line Tri-Color racing leather jacket back view",
+    width: 799,
+    height: 1200,
   },
-  stormPrimary: {
-    file: "shoes.jpg", // e.g. "storm-f.webp"
-    alt: "Red.Line Storm white leather bomber with red and black diagonal slashes",
-    width: 900,
-    height: 900,
+  riderFront: {
+    file: "rider-f.webp",
+    alt: "Red.Line Rider racing leather jacket front view",
+    width: 736,
+    height: 920,
   },
-  gridPrimary: {
-    file: "objects.jpg", // e.g. "grid-f.webp"
-    alt: "Red.Line Grid black leather bomber jacket with chequered racing band",
-    width: 900,
-    height: 600,
+  riderBack: {
+    file: "rider-b.webp",
+    alt: "Red.Line Rider racing leather jacket back view",
+    width: 736,
+    height: 920,
+  },
+  stormFront: {
+    file: "storm-f.webp",
+    alt: "Red.Line Storm racing leather jacket front view",
+    width: 960,
+    height: 1200,
+  },
+  stormBack: {
+    file: "storm-b.webp",
+    alt: "Red.Line Storm racing leather jacket back view",
+    width: 960,
+    height: 1200,
+  },
+  gridFront: {
+    file: "grid-f.webp",
+    alt: "Red.Line Grid racing leather jacket front view",
+    width: 736,
+    height: 1097,
+  },
+  gridBack: {
+    file: "grid-b.webp",
+    alt: "Red.Line Grid racing leather jacket back view",
+    width: 675,
+    height: 1200,
   },
 } as const satisfies Record<string, MediaEntry>;
 

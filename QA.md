@@ -11,7 +11,7 @@
 - **Order Flow:** COD orders start as `pending` → admin verifies → `confirmed` → `processing` → `completed` | `cancelled`. Meta Pixel fires `Lead` on COD submit; server-side Meta CAPI fires `Purchase` only when admin sets `confirmed`.
 
 ## Pending Production Setup (Owner)
-- [ ] Replace placeholder images in `public/images/` and update filenames in `src/data/media.ts`
+- [x] Replace placeholder images in `public/images/` and update filenames in `src/data/media.ts` (all 34 real Red.Line assets converted to sRGB sharp-YUV WebP: `14.17 MB -> 2.00 MB`, 85.9% reduction)
 - [ ] Set Cloudflare Worker secrets: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RESEND_API_KEY`, `ORDER_NOTIFY_EMAIL`, `ORDER_FROM_EMAIL`, (optional) `META_PIXEL_ID`, `META_CAPI_TOKEN`
 - [ ] Set Cloudflare Build variables: `VITE_SITE_URL` (custom domain), (optional) `VITE_META_PIXEL_ID`
 - [ ] Run `ADMIN_EMAIL="..." ADMIN_PASSWORD="..." npm run db:seed:admin -- --remote`
@@ -65,7 +65,7 @@
 | 10 | Medium | Cart Drawer A11y | When Cart Drawer is opened from the Toast's `View bag` button (which unmounts the toast), pressing `Escape` drops focus to `document.body` instead of returning to the header `Bag` button. | **Fixed** (`fallbackFocusSelector=".bag-link"` in `Dialog.tsx` when previous element is disconnected) |
 | 11 | Medium | Tablet (`768px`) | On `/checkout`, Email placeholder truncates mid-word and `"4 JACKETS"` wraps onto 2 lines; on PDP, quantity stepper wraps awkwardly above `Add to bag`; on `/`, `"LEATHER JACKETS 2026"` pill wraps onto 2 lines. | **Fixed** (shorter email placeholder, `white-space: nowrap` on summary count & hero pill, inline `.purchase-actions`) |
 | 12 | Medium | Contact Success | `"Send on WhatsApp →"` and `"Write another message"` buttons touch vertically with ~0px gap; `/contact` FAQ heading sits tight against its subtitle on tablet. | **Fixed** (`.contact-success-actions` `gap: 12px`, `.contact-faq h2` bottom margin) |
-| 13 | Medium | Placeholder Imagery | Template stock photos (and visible `"ZARA BASIC"` tag in `jacket.jpg`) remain until owner swaps Red.Line assets in `public/images/` + `src/data/media.ts`. | Pending owner assets |
+| 13 | Medium | Placeholder Imagery | Template stock photos (and visible `"ZARA BASIC"` tag in `jacket.jpg`) remain until owner swaps Red.Line assets in `public/images/` + `src/data/media.ts`. | **Fixed** (replaced all template JPGs with 34 sRGB-normalized sharp-YUV WebP Red.Line product/model photos) |
 
 ---
 
