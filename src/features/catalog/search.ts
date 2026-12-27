@@ -12,6 +12,7 @@ export const allColors = [
   "Green",
   "Brown",
   "Cognac",
+  "Pink",
 ] as const;
 
 export const searchSchema = z.object({

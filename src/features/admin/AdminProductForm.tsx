@@ -81,10 +81,16 @@ export function AdminProductForm({ product }: { product?: AdminProduct }) {
     }
   }
 
-  function addMediaKey(key: MediaKey) {
+  function toggleMediaKey(key: MediaKey) {
     const asset = getMedia(key);
-    if (images.some((i) => i.src === asset.src)) return;
-    setImages([...images, asset]);
+    const exists = images.some((i) => i.src === asset.src);
+    if (exists) {
+      if (images.length > 1) {
+        setImages(images.filter((i) => i.src !== asset.src));
+      }
+    } else {
+      setImages([...images, asset]);
+    }
   }
 
   function addCustomImage() {
@@ -198,7 +204,7 @@ export function AdminProductForm({ product }: { product?: AdminProduct }) {
           </p>
           <h1>{isEdit ? product?.name : "Add product"}</h1>
         </div>
-        {isEdit && product && (
+        {isEdit && product && product.status === "active" ? (
           <a
             className="text-link"
             href={`/shop/${product.slug}`}
@@ -207,7 +213,11 @@ export function AdminProductForm({ product }: { product?: AdminProduct }) {
           >
             View on store ↗
           </a>
-        )}
+        ) : isEdit && product ? (
+          <span className="status-pill status-cancelled">
+            {product.status} · hidden from store
+          </span>
+        ) : null}
       </div>
 
       <form className="adm-editor-grid" onSubmit={onSubmit} noValidate>
@@ -262,7 +272,7 @@ export function AdminProductForm({ product }: { product?: AdminProduct }) {
           </section>
 
           <section className="admin-card stack">
-            <div className="row">
+            <div className="row adm-card-head">
               <div>
                 <h2>Media ({images.length})</h2>
                 <p className="small muted">First image is the primary card &amp; PDP cover.</p>
@@ -279,29 +289,33 @@ export function AdminProductForm({ product }: { product?: AdminProduct }) {
             <div className="adm-media-list">
               {images.map((img, i) => (
                 <div className="adm-media-item" key={`${img.src}-${i}`}>
-                  <img src={img.src} alt={img.alt} width={64} height={80} />
+                  <img src={img.src} alt={img.alt} width={56} height={70} />
                   <div className="adm-media-meta">
-                    <span className="small">{img.src}</span>
-                    <div className="adm-row-actions">
+                    <span className="small adm-media-path" title={img.src}>
+                      {i === 0 && <span className="adm-cover-tag">Cover</span>}
+                      {img.src}
+                    </span>
+                    <div className="adm-media-actions">
                       <button
                         type="button"
-                        className="text-link"
+                        className="adm-chip-action"
                         disabled={i === 0}
                         onClick={() => moveImage(i, -1)}
                       >
-                        ← Left
+                        ↑ Up
                       </button>
                       <button
                         type="button"
-                        className="text-link"
+                        className="adm-chip-action"
                         disabled={i === images.length - 1}
                         onClick={() => moveImage(i, 1)}
                       >
-                        Right →
+                        ↓ Down
                       </button>
                       <button
                         type="button"
-                        className="text-link"
+                        className="adm-chip-action is-danger"
+                        disabled={images.length <= 1}
                         onClick={() =>
                           setImages(images.filter((_, idx) => idx !== i))
                         }
@@ -315,7 +329,7 @@ export function AdminProductForm({ product }: { product?: AdminProduct }) {
             </div>
 
             {pickerOpen && (
-              <div className="adm-media-picker">
+              <div className="adm-media-picker" role="group" aria-label="WebP image library">
                 {MEDIA_KEYS.map((key) => {
                   const asset = getMedia(key);
                   const selected = images.some((i) => i.src === asset.src);
@@ -324,11 +338,15 @@ export function AdminProductForm({ product }: { product?: AdminProduct }) {
                       type="button"
                       key={key}
                       className={`adm-pick-tile ${selected ? "is-picked" : ""}`}
-                      onClick={() => addMediaKey(key)}
-                      title={asset.src}
+                      aria-pressed={selected}
+                      onClick={() => toggleMediaKey(key)}
+                      title={`${key} (${asset.src})`}
                     >
-                      <img src={asset.src} alt={asset.alt} width={64} height={80} />
-                      <span>{key}</span>
+                      <div className="adm-pick-img-wrap">
+                        <img src={asset.src} alt={asset.alt} width={96} height={120} loading="lazy" />
+                        {selected && <span className="adm-pick-check" aria-hidden="true">✓</span>}
+                      </div>
+                      <span className="adm-pick-label">{key}</span>
                     </button>
                   );
                 })}
