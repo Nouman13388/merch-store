@@ -25,6 +25,17 @@ export function createAuth(env: AppEnv = getEnv(), requestUrl?: string) {
     env.BETTER_AUTH_URL?.trim() ||
     (requestUrl ? new URL(requestUrl).origin : "http://127.0.0.1:3000");
 
+  const isLocalOrigin = (url: string) =>
+    /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(url);
+
+  const trustedOrigins = [baseURL];
+  if (requestUrl && isLocalOrigin(baseURL)) {
+    const reqOrigin = new URL(requestUrl).origin;
+    if (isLocalOrigin(reqOrigin) && !trustedOrigins.includes(reqOrigin)) {
+      trustedOrigins.push(reqOrigin);
+    }
+  }
+
   const secret = env.BETTER_AUTH_SECRET?.trim();
   if (!secret || secret.length < 32) {
     throw new Error(
@@ -37,7 +48,7 @@ export function createAuth(env: AppEnv = getEnv(), requestUrl?: string) {
   return betterAuth({
     baseURL,
     secret,
-    trustedOrigins: [baseURL],
+    trustedOrigins,
     database: {
       db: new Kysely({
         dialect: new D1Dialect({ database: env.DB }),

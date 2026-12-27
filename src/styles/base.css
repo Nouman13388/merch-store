@@ -158,9 +158,11 @@ textarea {
 .text-link {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   min-height: 44px;
-  border-bottom: 1px solid var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
   font-size: 12px;
 }
 .skip-link {
@@ -452,6 +454,7 @@ textarea {
   padding: 4px 9px;
   border: 1px solid var(--line);
   border-radius: 100px;
+  white-space: nowrap;
 }
 .hero-dot {
   height: 4px;
@@ -1205,15 +1208,21 @@ legend {
 }
 .purchase-actions {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .purchase-actions > .button {
   flex: 1;
+  min-width: 0;
   white-space: nowrap;
   font-size: 11px;
-  padding-inline: 16px;
+  padding-inline: 14px;
+}
+@media (max-width: 420px) {
+  .purchase-actions {
+    flex-wrap: wrap;
+  }
 }
 .purchase-form > .small {
   margin-top: 20px;
@@ -2787,6 +2796,80 @@ legend {
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* Sticky Cart Drawer footer + scrollable items */
+.cart-drawer {
+  overflow: hidden;
+}
+.cart-drawer .dialog-content {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.cart-drawer .drawer-note {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+.cart-drawer .cart-items {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.cart-drawer .drawer-summary {
+  flex-shrink: 0;
+  margin-top: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.cart-drawer .drawer-summary > .text-link {
+  justify-content: center;
+  margin-top: 8px;
+}
+.preorder-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--sale);
+  color: var(--sale);
+  background: #fff5f6;
+  vertical-align: middle;
+}
+.order-summary .eyebrow {
+  white-space: nowrap;
+}
+.contact-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.contact-faq h2 {
+  margin-bottom: 12px;
+}
+.toast-region {
+  top: auto;
+  bottom: 24px;
+  right: 24px;
+}
+@media (max-width: 640px) {
+  .toast-region {
+    top: auto;
+    bottom: 92px;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+  .toast {
+    justify-content: space-between;
+  }
 }
 
 /* Minimal Admin Portal */

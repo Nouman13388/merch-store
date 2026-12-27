@@ -82,7 +82,12 @@ export function Confirmation() {
                 <div className="receipt-item" key={lineKey(line)}>
                   <Image image={p.images[0]} />
                   <div>
-                    <p className="eyebrow muted">{p.category}</p>
+                    <p className="eyebrow muted">
+                      {p.category}
+                      {!p.inStock && (
+                        <span className="preorder-tag">Pre-order</span>
+                      )}
+                    </p>
                     <h3>{p.name}</h3>
                     <p className="small muted">
                       {line.color} / Size {line.size} / Qty {line.qty}

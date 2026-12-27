@@ -34,7 +34,7 @@ export function filterProducts(
     (product) =>
       (search.category === "All" || product.category === search.category) &&
       (search.size === "Any" || product.sizes.includes(search.size)) &&
-      (search.color === "Any" || product.colors.includes(search.color)) &&
+      (search.color === "Any" || product.colorTags.includes(search.color)) &&
       product.price <= search.maxPrice,
   );
   return result.sort((a, b) =>

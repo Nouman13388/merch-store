@@ -7,6 +7,7 @@ import { useCart } from "../cart/CartProvider";
 
 export function CheckoutSummary() {
   const cart = useCart();
+  const hasPreorder = cart.lines.some((l) => !findProduct(l.productId)?.inStock);
   return (
     <aside className="order-summary checkout-summary">
       <div className="row">
@@ -25,6 +26,9 @@ export function CheckoutSummary() {
                 <h3>{p.name}</h3>
                 <p className="small muted">
                   {line.color} / Size {line.size} / Qty {line.qty}
+                  {!p.inStock && (
+                    <span className="preorder-tag">Pre-order</span>
+                  )}
                 </p>
                 <span>{money(p.price * line.qty)}</span>
               </div>
@@ -45,7 +49,9 @@ export function CheckoutSummary() {
         <span className="serif">{money(cart.subtotal)}</span>
       </div>
       <p className="small muted">
-        Cash on Delivery. Orders are verified before dispatch.
+        {hasPreorder
+          ? "Cash on Delivery. Includes pre-order item(s); dispatch date is confirmed by phone."
+          : "Cash on Delivery. Orders are verified before dispatch."}
       </p>
       <Link className="text-link" to="/cart">
         ← Back to bag

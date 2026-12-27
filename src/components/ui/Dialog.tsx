@@ -6,6 +6,7 @@ export function Dialog({
   onClose,
   title,
   eyebrow,
+  fallbackFocusSelector,
   children,
   className = "",
 }: {
@@ -13,6 +14,7 @@ export function Dialog({
   onClose: () => void;
   title: string;
   eyebrow?: string;
+  fallbackFocusSelector?: string;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -30,9 +32,13 @@ export function Dialog({
     return () => {
       dialog.close();
       document.body.style.overflow = overflow;
-      previous?.focus();
+      if (previous && previous.isConnected) {
+        previous.focus();
+      } else if (fallbackFocusSelector) {
+        document.querySelector<HTMLElement>(fallbackFocusSelector)?.focus();
+      }
     };
-  }, [open]);
+  }, [open, fallbackFocusSelector]);
   return (
     <dialog
       ref={ref}

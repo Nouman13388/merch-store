@@ -22,7 +22,12 @@ export function CartItems({ onNavigate }: { onNavigate?: () => void }) {
               <Image image={product.images[0]} />
             </Link>
             <div className="cart-item-info">
-              <p className="eyebrow muted">{product.category}</p>
+              <p className="eyebrow muted">
+                {product.category}
+                {!product.inStock && (
+                  <span className="preorder-tag">Pre-order</span>
+                )}
+              </p>
               <div className="row">
                 <h3>
                   <Link

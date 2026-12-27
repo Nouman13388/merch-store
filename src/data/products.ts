@@ -13,6 +13,7 @@ export type Product = {
   inStock: boolean;
   stockCount?: number;
   colors: string[];
+  colorTags: string[];
   sizes: string[];
   images: ProductImage[];
   badges: string[];
@@ -50,6 +51,7 @@ type ProductSeed = {
   inStock: boolean;
   stockCount?: number;
   colors: string[];
+  colorTags?: string[];
   media: MediaKey[];
   subtitle: string;
   details: string;
@@ -66,7 +68,8 @@ const catalog: ProductSeed[] = [
     compareAtPrice: 10000,
     inStock: true,
     stockCount: 50,
-    colors: ["Burgundy", "Brown"],
+    colors: ["Burgundy"],
+    colorTags: ["Burgundy", "Brown"],
     media: ["burgundyPrimary", "burgundySecondary"],
     subtitle: "Deep burgundy finish with contrast metal zip",
     details:
@@ -133,7 +136,8 @@ const catalog: ProductSeed[] = [
     price: 7999,
     compareAtPrice: 10000,
     inStock: false,
-    colors: ["Cognac", "Brown"],
+    colors: ["Cognac"],
+    colorTags: ["Cognac", "Brown"],
     media: ["cognacPrimary", "heroEditorial"],
     subtitle: "Warm tan brown leather with slanted pockets",
     details:
@@ -148,7 +152,8 @@ const catalog: ProductSeed[] = [
     price: 7999,
     compareAtPrice: 10000,
     inStock: false,
-    colors: ["Red", "Black"],
+    colors: ["Red"],
+    colorTags: ["Red", "Black"],
     media: ["classicPrimary", "journalLookbook"],
     subtitle: "Diagonal racing band & white chest piping",
     details:
@@ -163,7 +168,8 @@ const catalog: ProductSeed[] = [
     price: 7999,
     compareAtPrice: 10000,
     inStock: false,
-    colors: ["Black", "Red"],
+    colors: ["Black"],
+    colorTags: ["Black", "Red"],
     media: ["nightPrimary", "journalLookbook"],
     subtitle: "Black bomber with red yoke lines",
     details:
@@ -178,7 +184,8 @@ const catalog: ProductSeed[] = [
     price: 7999,
     compareAtPrice: 10000,
     inStock: false,
-    colors: ["Red", "White", "Black"],
+    colors: ["Red"],
+    colorTags: ["Red", "White", "Black"],
     media: ["triPrimary", "journalLookbook"],
     subtitle: "Three-tone V-panel motorsport cut",
     details:
@@ -208,7 +215,8 @@ const catalog: ProductSeed[] = [
     price: 7999,
     compareAtPrice: 10000,
     inStock: false,
-    colors: ["White", "Red"],
+    colors: ["White"],
+    colorTags: ["White", "Red"],
     media: ["stormPrimary", "journalLookbook"],
     subtitle: "White bomber with red & black diagonal slashes",
     details:
@@ -223,7 +231,8 @@ const catalog: ProductSeed[] = [
     price: 7999,
     compareAtPrice: 10000,
     inStock: false,
-    colors: ["Black", "White"],
+    colors: ["Black"],
+    colorTags: ["Black", "White"],
     media: ["gridPrimary", "journalLookbook"],
     subtitle: "Chequered racing band edged in red",
     details:
@@ -242,6 +251,7 @@ export const products: Product[] = catalog.map((item) => ({
   inStock: item.inStock,
   stockCount: item.stockCount,
   colors: item.colors,
+  colorTags: item.colorTags ?? item.colors,
   sizes,
   images: item.media.map(getMedia),
   badges: [item.inStock ? "In stock" : "Coming soon"],

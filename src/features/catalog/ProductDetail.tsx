@@ -113,8 +113,17 @@ export function ProductDetail({ product }: { product: Product }) {
               <ProductPurchase key={product.id} product={product} />
               <ul className="trust-list" aria-label="Order assurances">
                 <li>
-                  <strong>{shippingCopy}</strong> · Delivery charge confirmed
-                  before dispatch
+                  {product.inStock ? (
+                    <>
+                      <strong>{shippingCopy}</strong> · Delivery charge
+                      confirmed before dispatch
+                    </>
+                  ) : (
+                    <>
+                      <strong>Pre-order / Coming soon</strong> · Dispatch date
+                      and delivery charge confirmed by phone before shipping
+                    </>
+                  )}
                 </li>
                 <li>
                   <strong>{paymentCopy}</strong> · No card required online

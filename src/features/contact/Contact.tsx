@@ -71,25 +71,27 @@ export function Contact() {
               Open WhatsApp below to send your pre-filled message directly to
               our team for the fastest reply.
             </p>
-            <a
-              className="button"
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Send on WhatsApp →
-            </a>
-            <Button
-              secondary
-              onClick={() => {
-                setDone(false);
-                requestAnimationFrame(() =>
-                  document.getElementById("contact-name")?.focus(),
-                );
-              }}
-            >
-              Write another message
-            </Button>
+            <div className="contact-success-actions">
+              <a
+                className="button"
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Send on WhatsApp →
+              </a>
+              <Button
+                secondary
+                onClick={() => {
+                  setDone(false);
+                  requestAnimationFrame(() =>
+                    document.getElementById("contact-name")?.focus(),
+                  );
+                }}
+              >
+                Write another message
+              </Button>
+            </div>
             <Link className="text-link" to="/shop">
               Back to jackets ↗
             </Link>
