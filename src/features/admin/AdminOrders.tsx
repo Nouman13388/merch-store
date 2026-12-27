@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Button } from "../../components/ui/Button";
 import { Chip } from "../../components/ui/Chip";
+import { Input } from "../../components/ui/Input";
 import { money } from "../../lib/money";
 import { authClient } from "../../lib/authClient";
 import {
@@ -33,6 +34,55 @@ export function AdminOrders({
   const router = useRouter();
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
+  const [pwOpen, setPwOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwError, setPwError] = useState("");
+  const [pwSuccess, setPwSuccess] = useState("");
+
+  async function handleChangePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pwSaving) return;
+    setPwError("");
+    setPwSuccess("");
+
+    if (!currentPassword) {
+      setPwError("Enter your current password.");
+      return;
+    }
+    if (newPassword.length < 10) {
+      setPwError("New password must be at least 10 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwError("New passwords do not match.");
+      return;
+    }
+
+    setPwSaving(true);
+    try {
+      const res = await authClient.changePassword({
+        currentPassword,
+        newPassword,
+        revokeOtherSessions: true,
+      });
+      if (res.error) {
+        setPwError("Current password is incorrect or update failed.");
+        setPwSaving(false);
+        return;
+      }
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPwSuccess("Password updated. Other sessions have been signed out.");
+    } catch {
+      setPwError("Could not update password right now.");
+    } finally {
+      setPwSaving(false);
+    }
+  }
 
   async function handleExport() {
     if (exporting) return;
@@ -71,6 +121,17 @@ export function AdminOrders({
             <h1>Orders</h1>
           </div>
           <div className="admin-actions">
+            <Button
+              secondary
+              onClick={() => {
+                setPwOpen(!pwOpen);
+                setPwError("");
+                setPwSuccess("");
+              }}
+              aria-expanded={pwOpen}
+            >
+              {pwOpen ? "Close password" : "Change password"}
+            </Button>
             <Button secondary onClick={handleExport} disabled={exporting}>
               {exporting ? "Exporting…" : "Export CSV"}
             </Button>
@@ -80,6 +141,65 @@ export function AdminOrders({
           </div>
         </div>
       </div>
+
+      {pwOpen && (
+        <section className="admin-card stack" style={{ marginBottom: 24 }}>
+          <div>
+            <p className="eyebrow muted">Account security</p>
+            <h2>Change admin password</h2>
+          </div>
+          <form className="form-grid" onSubmit={handleChangePassword} noValidate>
+            <div className="span-two">
+              <Input
+                id="admin-current-pw"
+                label="Current password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
+            </div>
+            <Input
+              id="admin-new-pw"
+              label="New password (min 10 chars)"
+              type="password"
+              required
+              autoComplete="new-password"
+              minLength={10}
+              maxLength={128}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+            <Input
+              id="admin-confirm-pw"
+              label="Confirm new password"
+              type="password"
+              required
+              autoComplete="new-password"
+              minLength={10}
+              maxLength={128}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            {pwError && (
+              <p role="alert" className="error-text span-two">
+                {pwError}
+              </p>
+            )}
+            {pwSuccess && (
+              <p role="status" className="success-text small span-two">
+                {pwSuccess}
+              </p>
+            )}
+            <div className="span-two">
+              <Button type="submit" disabled={pwSaving}>
+                {pwSaving ? "Updating…" : "Update password"}
+              </Button>
+            </div>
+          </form>
+        </section>
+      )}
 
       <div className="admin-stats" aria-label="Order summary">
         <div className="admin-stat-card">

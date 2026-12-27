@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { authClient } from "../../lib/authClient";
@@ -74,6 +74,9 @@ export function AdminLogin() {
           <Button type="submit" className="full-width" disabled={submitting}>
             {submitting ? "Signing in…" : "Sign in to admin"}
           </Button>
+          <Link className="text-link" to="/admin/forgot-password">
+            Forgot password?
+          </Link>
         </form>
       </section>
     </div>

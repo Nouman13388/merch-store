@@ -117,3 +117,33 @@ export async function notifyOrderCreated(
 
   await Promise.allSettled(jobs);
 }
+
+/**
+ * Sends a single-use password reset email for admin accounts via Resend.
+ */
+export async function sendPasswordResetEmail(
+  env: AppEnv,
+  input: { to: string; name: string; resetUrl: string },
+): Promise<void> {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const from = env.ORDER_FROM_EMAIL?.trim();
+  if (!apiKey || !from) {
+    console.warn(
+      "Password reset email skipped: RESEND_API_KEY or ORDER_FROM_EMAIL not set",
+    );
+    return;
+  }
+
+  await sendResendEmail(apiKey, {
+    from,
+    to: [input.to],
+    subject: `${siteName} Admin: Reset your password`,
+    html: `
+      <h2>Password reset requested</h2>
+      <p>Hi ${escHtml(input.name || "Admin")},</p>
+      <p>Click the button below to choose a new password for your ${escHtml(siteName)} admin account. This link expires in 30 minutes and can only be used once.</p>
+      <p><a href="${escHtml(input.resetUrl)}" style="display:inline-block;padding:12px 20px;background:#c8102e;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;">Reset password</a></p>
+      <p>If you did not request this reset, you can safely ignore this email.</p>
+    `,
+  });
+}

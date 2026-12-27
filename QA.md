@@ -16,6 +16,13 @@
 - [ ] Set Cloudflare Build variables: `VITE_SITE_URL` (custom domain), (optional) `VITE_META_PIXEL_ID`
 - [ ] Run `ADMIN_EMAIL="..." ADMIN_PASSWORD="..." npm run db:seed:admin -- --remote`
 
+## Admin Auth & Password Reset
+- **Admin account seeded:** `nouman.nomi1338@gmail.com` (`role = 'admin'`, provisioned in local & remote `redline-orders` D1).
+- **Reset Password flows:**
+  - Signed-out email reset: `/admin/forgot-password` → `/admin/reset-password?token=...` (30-min single-use Better Auth token via Resend, revokes existing sessions).
+  - Signed-in password rotation: `/admin` → **Change password** (`authClient.changePassword` with `revokeOtherSessions: true`).
+- **Env template:** `.env.example` (plus `.dev.vars.example`).
+
 ---
 
 ## Automated Verification Baseline

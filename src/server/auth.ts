@@ -6,6 +6,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { getEnv } from "./env";
 import type { AppEnv } from "./env";
 import { hashPassword, verifyPassword } from "./password";
+import { sendPasswordResetEmail } from "./notifications";
 
 export type AdminUser = {
   id: string;
@@ -48,6 +49,18 @@ export function createAuth(env: AppEnv = getEnv(), requestUrl?: string) {
       disableSignUp: true,
       minPasswordLength: 10,
       maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: 60 * 30, // 30 minutes
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => {
+        const record = user as Record<string, unknown>;
+        const role = typeof record.role === "string" ? record.role : "user";
+        if (role !== "admin") return;
+        await sendPasswordResetEmail(env, {
+          to: user.email,
+          name: user.name,
+          resetUrl: url,
+        });
+      },
       password: {
         hash: hashPassword,
         verify: verifyPassword,
