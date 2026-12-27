@@ -4,5 +4,5 @@ export const Route = createFileRoute("/$")({
   loader: () => {
     throw notFound();
   },
-  head: () => pageHead("Page not found"),
+  head: () => pageHead({ title: "Page not found", noIndex: true }),
 });

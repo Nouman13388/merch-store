@@ -67,12 +67,18 @@ for (const item of cases) {
 const sitemap = await fetch(base + "/sitemap.xml");
 assert.equal(sitemap.status, 200);
 const sitemapText = await sitemap.text();
-assert.ok(sitemapText.includes("<urlset") && sitemapText.includes("/shop/burgundy-leather-jacket"));
+assert.ok(
+  sitemapText.includes("<urlset") &&
+    sitemapText.includes("https://redlineclothing.store/shop/burgundy-leather-jacket"),
+);
 
 const robots = await fetch(base + "/robots.txt");
 assert.equal(robots.status, 200);
 const robotsText = await robots.text();
-assert.ok(robotsText.includes("Disallow: /admin") && robotsText.includes("Sitemap:"));
+assert.ok(
+  robotsText.includes("Disallow: /admin") &&
+    robotsText.includes("Sitemap: https://redlineclothing.store/sitemap.xml"),
+);
 
 // Verify server-side admin protection redirects unauthenticated users
 const adminRes = await fetch(base + "/admin", { redirect: "manual" });

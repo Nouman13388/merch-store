@@ -4,6 +4,7 @@ import {
   siteDescription,
   siteName,
   siteUrl,
+  whatsappNumber,
 } from "../data/site";
 import { getMedia } from "../data/media";
 import type { Product } from "../data/products";
@@ -42,6 +43,7 @@ export function pageHead(
     { title: fullTitle },
     { name: "description", content: description },
     { property: "og:site_name", content: siteName },
+    { property: "og:locale", content: "en_PK" },
     { property: "og:title", content: fullTitle },
     { property: "og:description", content: description },
     { property: "og:type", content: opts.type || "website" },
@@ -66,18 +68,29 @@ export function pageHead(
 }
 
 export function organizationJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "ClothingStore",
-    name: siteName,
-    url: siteUrl,
-    description: siteDescription,
-    sameAs: [instagramUrl],
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "PK",
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "ClothingStore",
+      name: siteName,
+      url: siteUrl,
+      image: absoluteUrl(getMedia("heroEditorial").src),
+      description: siteDescription,
+      telephone: `+${whatsappNumber}`,
+      priceRange: "PKR 6,500 - 10,000",
+      sameAs: [instagramUrl],
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "PK",
+      },
     },
-  };
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: siteName,
+      url: siteUrl,
+    },
+  ];
 }
 
 export function productJsonLd(product: Product) {
@@ -102,6 +115,14 @@ export function productJsonLd(product: Product) {
         ? "https://schema.org/InStock"
         : "https://schema.org/PreOrder",
       itemCondition: "https://schema.org/NewCondition",
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "PK",
+        returnPolicyCategory:
+          "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7,
+        returnMethod: "https://schema.org/ReturnByMail",
+      },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingDestination: {
@@ -110,6 +131,12 @@ export function productJsonLd(product: Product) {
         },
         deliveryTime: {
           "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 1,
+            maxValue: 2,
+            unitCode: "DAY",
+          },
           transitTime: {
             "@type": "QuantitativeValue",
             minValue: 4,
@@ -133,6 +160,23 @@ export function breadcrumbJsonLd(
       position: index + 1,
       name: item.name,
       item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+export function faqJsonLd(
+  questions: ReadonlyArray<{ title: string; answer: string }>,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.map((q) => ({
+      "@type": "Question",
+      name: q.title,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: q.answer,
+      },
     })),
   };
 }

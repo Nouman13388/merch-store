@@ -26,6 +26,9 @@ test("security headers enforce CSP, clickjacking protection, and admin no-store"
   assert.equal(publicHeaders["X-Frame-Options"], "DENY");
   assert.equal(publicHeaders["X-Content-Type-Options"], "nosniff");
   assert.ok(publicHeaders["Content-Security-Policy"].includes("frame-ancestors 'none'"));
+  assert.ok(publicHeaders["Content-Security-Policy"].includes("https://static.cloudflareinsights.com"));
+  assert.ok(publicHeaders["Content-Security-Policy"].includes("https://cloudflareinsights.com"));
+  assert.ok(publicHeaders["Content-Security-Policy"].includes("https://connect.facebook.net"));
   assert.equal(publicHeaders["Cache-Control"], undefined);
 
   const adminHeaders = buildSecurityHeaders("/admin");

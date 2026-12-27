@@ -31,12 +31,13 @@ No component or product code changes are needed.
    ```
 4. Configure encrypted **Secrets** in Cloudflare Worker settings:
    - `BETTER_AUTH_SECRET` (32+ random chars)
-   - `BETTER_AUTH_URL` (e.g. `https://redlineclothing.pk`)
+   - `BETTER_AUTH_URL` (e.g. `https://redlineclothing.store`)
    - `RESEND_API_KEY`, `ORDER_NOTIFY_EMAIL`, `ORDER_FROM_EMAIL` (for order emails)
    - `META_PIXEL_ID`, `META_CAPI_TOKEN` (optional — fires server-side `Purchase` when admin marks an order `confirmed`)
 5. Configure public **Variables**:
-   - `VITE_SITE_URL` (e.g. `https://redlineclothing.pk`)
+   - `VITE_SITE_URL` (e.g. `https://redlineclothing.store`)
    - `VITE_META_PIXEL_ID` (optional — client Meta Pixel `PageView`, `ViewContent`, `AddToCart`, `InitiateCheckout`, `Lead`)
+   - `VITE_META_DOMAIN_VERIFICATION` (optional — Meta Business Manager domain verification meta tag)
 6. Provision your production admin account once:
    ```sh
    ADMIN_EMAIL="admin@redlineclothing.pk" ADMIN_PASSWORD="your-strong-password" npm run db:seed:admin -- --remote

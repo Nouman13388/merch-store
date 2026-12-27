@@ -9,8 +9,15 @@ export const siteUrl = (
   typeof import.meta.env.VITE_SITE_URL === "string" &&
   import.meta.env.VITE_SITE_URL
     ? import.meta.env.VITE_SITE_URL
-    : "https://redlineclothing.pk"
+    : "https://redlineclothing.store"
 ).replace(/\/$/, "");
+
+export const metaDomainVerification =
+  typeof import.meta !== "undefined" &&
+  typeof import.meta.env !== "undefined" &&
+  typeof import.meta.env.VITE_META_DOMAIN_VERIFICATION === "string"
+    ? import.meta.env.VITE_META_DOMAIN_VERIFICATION.trim()
+    : "";
 
 export const currencyCode = "PKR";
 export const whatsappNumber = "923398256803";

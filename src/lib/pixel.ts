@@ -25,6 +25,8 @@ const pixelId =
 
 let initialized = false;
 let lastTrackedPath = "";
+let lastViewedProduct = "";
+let lastViewedAt = 0;
 
 export function isPixelEnabled(): boolean {
   return Boolean(pixelId) && /^\d{5,20}$/.test(pixelId);
@@ -86,10 +88,14 @@ export function trackPageView(pathname: string): void {
   if (!pathname || pathname.startsWith("/admin") || pathname === lastTrackedPath)
     return;
   lastTrackedPath = pathname;
-  track("PageView");
+  track("PageView", undefined, createEventId());
 }
 
 export function trackViewContent(product: Product): void {
+  const now = Date.now();
+  if (product.id === lastViewedProduct && now - lastViewedAt < 1500) return;
+  lastViewedProduct = product.id;
+  lastViewedAt = now;
   track(
     "ViewContent",
     {
@@ -111,6 +117,7 @@ export function trackAddToCart(product: Product, qty: number): void {
       content_ids: [product.id],
       content_name: product.name,
       content_type: "product",
+      contents: [{ id: product.id, quantity: qty, item_price: product.price }],
       currency: currencyCode,
       value: product.price * qty,
     },

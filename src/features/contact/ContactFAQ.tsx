@@ -1,5 +1,6 @@
 import { Accordion } from "../../components/ui/Accordion";
 import { storeQuestions } from "../../data/studio";
+import { faqJsonLd } from "../../lib/meta";
 import {
   instagramHandle,
   instagramUrl,
@@ -10,6 +11,10 @@ import {
 export function ContactFAQ() {
   return (
     <aside className="contact-faq">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(storeQuestions)) }}
+      />
       <p className="eyebrow muted">Policies &amp; answers</p>
       <h2>Frequently asked questions.</h2>
       <p className="muted">

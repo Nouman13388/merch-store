@@ -1,5 +1,5 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
-import { siteDescription } from "../data/site";
+import { metaDomainVerification, siteDescription } from "../data/site";
 import { faviconHref } from "../components/ui/BrandLogo";
 import { organizationJsonLd } from "../lib/meta";
 import css from "../styles/base.css?url";
@@ -18,6 +18,9 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "description", content: siteDescription },
       { name: "theme-color", content: "#c8102e" },
+      ...(metaDomainVerification
+        ? [{ name: "facebook-domain-verification", content: metaDomainVerification }]
+        : []),
     ],
     links: [
       { rel: "icon", href: faviconHref },

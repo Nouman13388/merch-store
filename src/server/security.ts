@@ -43,14 +43,14 @@ export async function enforceRateLimit(
 export function buildSecurityHeaders(pathname: string): Record<string, string> {
   const csp = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://connect.facebook.net",
+    "script-src 'self' 'unsafe-inline' https://connect.facebook.net https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://www.facebook.com",
     "font-src 'self'",
-    "connect-src 'self' https://www.facebook.com https://connect.facebook.net",
+    "connect-src 'self' https://www.facebook.com https://connect.facebook.net https://cloudflareinsights.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self' https://www.facebook.com",
   ].join("; ");
 
   const headers: Record<string, string> = {

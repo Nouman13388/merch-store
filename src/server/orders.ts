@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { getCookie, getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { currencyCode } from "../data/site";
 import { lineSchema } from "../features/cart/model";
@@ -47,6 +47,11 @@ export type AdminOrderRow = {
   subtotal: number;
   currency: string;
   meta_event_id: string;
+  meta_fbp?: string;
+  meta_fbc?: string;
+  meta_source_url?: string;
+  client_ip?: string;
+  client_ua?: string;
   meta_purchase_sent: number;
   created_at: string;
   updated_at: string;
@@ -80,12 +85,16 @@ export const createOrderFn = createServerFn({ method: "POST" })
     const reference = generateOrderReference();
     const now = new Date().toISOString();
     const metaEventId = data.metaEventId || `cod-${reference}`;
+    const metaFbp = (getCookie("_fbp") || "").slice(0, 120);
+    const metaFbc = (getCookie("_fbc") || "").slice(0, 200);
+    const metaSourceUrl = (request.headers.get("Referer") || "").slice(0, 300);
+    const clientUa = (request.headers.get("User-Agent") || "").slice(0, 300);
 
     const statements: D1PreparedStatement[] = [
       env.DB.prepare(
         `INSERT INTO orders
-          (id, status, customer_name, phone, email, city, address, note, subtotal, currency, meta_event_id, meta_purchase_sent, created_at, updated_at)
-         VALUES (?1, 'pending', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 0, ?11, ?11)`,
+          (id, status, customer_name, phone, email, city, address, note, subtotal, currency, meta_event_id, meta_fbp, meta_fbc, meta_source_url, client_ip, client_ua, meta_purchase_sent, created_at, updated_at)
+         VALUES (?1, 'pending', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 0, ?16, ?16)`,
       ).bind(
         reference,
         data.values.fullName,
@@ -97,6 +106,11 @@ export const createOrderFn = createServerFn({ method: "POST" })
         subtotal,
         currencyCode,
         metaEventId,
+        metaFbp,
+        metaFbc,
+        metaSourceUrl,
+        ip.slice(0, 64),
+        clientUa,
         now,
       ),
       ...items.map((item) =>
@@ -339,6 +353,11 @@ export const updateAdminOrderStatusFn = createServerFn({ method: "POST" })
       const sent = await sendMetaConfirmedPurchase(env, {
         id: existing.id,
         metaEventId: existing.meta_event_id,
+        metaFbp: existing.meta_fbp,
+        metaFbc: existing.meta_fbc,
+        metaSourceUrl: existing.meta_source_url,
+        clientIp: existing.client_ip,
+        clientUa: existing.client_ua,
         phone: existing.phone,
         email: existing.email,
         city: existing.city,

@@ -1,4 +1,4 @@
-import { currencyCode } from "../data/site";
+import { currencyCode, siteUrl } from "../data/site";
 import type { AppEnv } from "./env";
 import type { OrderItemSnapshot } from "../features/checkout/orderModel";
 
@@ -28,6 +28,11 @@ export async function sendMetaConfirmedPurchase(
   order: {
     id: string;
     metaEventId: string;
+    metaFbp?: string;
+    metaFbc?: string;
+    metaSourceUrl?: string;
+    clientIp?: string;
+    clientUa?: string;
     phone: string;
     email: string;
     city: string;
@@ -40,13 +45,25 @@ export async function sendMetaConfirmedPurchase(
   if (!pixelId || !token) return false;
 
   try {
-    const userData: Record<string, string[]> = {
+    const userData: Record<string, string | string[]> = {
       ph: [await sha256Hex(normalizePhoneForMeta(order.phone))],
       ct: [await sha256Hex(order.city)],
       country: [await sha256Hex("pk")],
     };
     if (order.email) {
       userData.em = [await sha256Hex(order.email)];
+    }
+    if (order.metaFbp) {
+      userData.fbp = order.metaFbp;
+    }
+    if (order.metaFbc) {
+      userData.fbc = order.metaFbc;
+    }
+    if (order.clientIp && order.clientIp !== "unknown") {
+      userData.client_ip_address = order.clientIp;
+    }
+    if (order.clientUa) {
+      userData.client_user_agent = order.clientUa;
     }
 
     const body = {
@@ -55,6 +72,7 @@ export async function sendMetaConfirmedPurchase(
           event_name: "Purchase",
           event_time: Math.floor(Date.now() / 1000),
           event_id: order.metaEventId || `purchase-${order.id}`,
+          event_source_url: order.metaSourceUrl || `${siteUrl}/checkout`,
           action_source: "website",
           user_data: userData,
           custom_data: {
@@ -63,6 +81,11 @@ export async function sendMetaConfirmedPurchase(
             order_id: order.id,
             content_type: "product",
             content_ids: order.items.map((i) => i.productId),
+            contents: order.items.map((i) => ({
+              id: i.productId,
+              quantity: i.qty,
+              item_price: i.unitPrice,
+            })),
             num_items: order.items.reduce((sum, i) => sum + i.qty, 0),
           },
         },

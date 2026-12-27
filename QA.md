@@ -3,9 +3,9 @@
 ## Project Context
 - **Branch:** `redline` (`main` untouched, tagged `maison-demo-v1`)
 - **Stack:** TanStack Start + React 19 + TypeScript + Cloudflare Workers + Cloudflare D1 + Better Auth (`kysely-d1`, Web Crypto `PBKDF2-SHA256`)
-- **Cloudflare Worker:** `redline-store` (`https://redline-store.m-nabeelakbar030.workers.dev`)
+- **Cloudflare Worker:** `redline-store` (`https://redlineclothing.store` / `https://redline-store.m-nabeelakbar030.workers.dev`)
 - **Cloudflare Account ID:** `8fc823f6d0dbc83453dbbec20ba149f5`
-- **D1 Database:** `redline-orders` (APAC, ID `f86989fb-5686-4c55-8da8-74c892a19a89`, binding `DB`, migration `migrations/0001_init.sql` applied remotely)
+- **D1 Database:** `redline-orders` (APAC, ID `f86989fb-5686-4c55-8da8-74c892a19a89`, binding `DB`, migrations `0001_init.sql`, `0002_meta_attribution.sql`)
 - **Rate Limits:** `CHECKOUT_LIMITER` (5 req / 60s), `AUTH_LIMITER` (10 req / 60s)
 - **Media Config:** Single source of truth in `src/data/media.ts` (`MEDIA_BASE_URL` + fixed logical keys)
 - **Order Flow:** COD orders start as `pending` → admin verifies → `confirmed` → `processing` → `completed` | `cancelled`. Meta Pixel fires `Lead` on COD submit; server-side Meta CAPI fires `Purchase` only when admin sets `confirmed`.
@@ -35,7 +35,7 @@
 | 2 | Moderate | Checkout `.form-grid` lacked `align-items: start` (Email field shifted when Phone showed validation error), helper text lacked top margin, and `City` left an orphan half-column. | **Fixed** (`align-items: start`, helper `margin-top: 14px`, `City` `.span-two`) |
 | 3 | Moderate | Placeholder template images still active (including ZARA tag in `jacket.jpg`). | **Pending owner assets** (swap via `public/images/` + `src/data/media.ts`) |
 | 4 | Minor | `/cart` briefly displayed `Shopping bag (0)` before `localStorage` hydration. | **Fixed** (render count only when `cart.ready`) |
-| 5 | Minor | `/robots.txt` and `/sitemap.xml` emit default `https://redlineclothing.pk` until `VITE_SITE_URL` is configured. | **Expected** (resolves once `VITE_SITE_URL` is set) |
+| 5 | Minor | `/robots.txt`, `/sitemap.xml`, canonical & OG URLs emitted `https://redlineclothing.pk`. | **Fixed** (default updated to `https://redlineclothing.store`) |
 
 ---
 
@@ -59,3 +59,10 @@
 | 11 | Medium | Tablet (`768px`) | On `/checkout`, Email placeholder truncates mid-word and `"4 JACKETS"` wraps onto 2 lines; on PDP, quantity stepper wraps awkwardly above `Add to bag`; on `/`, `"LEATHER JACKETS 2026"` pill wraps onto 2 lines. | Open |
 | 12 | Medium | Contact Success | `"Send on WhatsApp →"` and `"Write another message"` buttons touch vertically with ~0px gap; `/contact` FAQ heading sits tight against its subtitle on tablet. | Open |
 | 13 | Medium | Placeholder Imagery | Template stock photos (and visible `"ZARA BASIC"` tag in `jacket.jpg`) remain until owner swaps Red.Line assets in `public/images/` + `src/data/media.ts`. | Pending owner assets |
+
+---
+
+## Live Custom Domain Audit (`https://redlineclothing.store/`) — SEO, Meta Ads & Insights Fixes
+- **Canonical / Sitemap / Robots / OG URLs:** Switched default `siteUrl` in `src/data/site.ts` to `https://redlineclothing.store`; added `og:locale` (`en_PK`), `noIndex` on 404 (`src/routes/$.tsx`), `WebSite` + `ClothingStore` + `MerchantReturnPolicy` + `FAQPage` JSON-LD.
+- **Cloudflare Web Analytics Insights + Meta Pixel CSP:** Allowed `https://static.cloudflareinsights.com` (`script-src`), `https://cloudflareinsights.com` (`connect-src`), and `https://www.facebook.com` (`form-action`) in `src/server/security.ts`.
+- **Meta Ads Attribution & CAPI EMQ:** Added `migrations/0002_meta_attribution.sql` to store `_fbp`, `_fbc`, `Referer`, client IP, and User-Agent server-side on COD orders and forward them + `contents` in server-side CAPI `Purchase` on admin confirmation; added `VITE_META_DOMAIN_VERIFICATION` meta tag support and `ViewContent` duplicate-fire guard in `src/lib/pixel.ts`.
