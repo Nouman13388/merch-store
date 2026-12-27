@@ -16,10 +16,12 @@ export const lineSchema = z
     const product = findProduct(line.productId);
     return (
       !!product &&
+      product.inStock &&
+      line.qty <= product.stockCount &&
       product.sizes.includes(line.size) &&
       product.colors.includes(line.color)
     );
-  }, "Unknown product option");
+  }, "Unknown or out-of-stock product option");
 
 export type CartLine = z.infer<typeof lineSchema>;
 
@@ -56,19 +58,22 @@ export function cartReducer(state: CartLine[], action: CartAction): CartLine[] {
     case "remove":
       return state.filter((line) => lineKey(line) !== action.key);
     case "set":
-      return Number.isInteger(action.qty) && action.qty >= 1 && action.qty <= 99
-        ? state.map((line) =>
-            lineKey(line) === action.key ? { ...line, qty: action.qty } : line,
-          )
-        : state;
+      return state.map((line) => {
+        if (lineKey(line) !== action.key) return line;
+        const maxQty = findProduct(line.productId)?.stockCount ?? 0;
+        if (!Number.isInteger(action.qty) || action.qty < 1 || action.qty > maxQty)
+          return line;
+        return { ...line, qty: action.qty };
+      });
     case "add": {
       const result = lineSchema.safeParse(action.line);
       if (!result.success) return state;
+      const maxQty = findProduct(result.data.productId)?.stockCount ?? 0;
       const key = lineKey(result.data);
       if (state.some((line) => lineKey(line) === key))
         return state.map((line) =>
           lineKey(line) === key
-            ? { ...line, qty: Math.min(99, line.qty + result.data.qty) }
+            ? { ...line, qty: Math.min(maxQty, line.qty + result.data.qty) }
             : line,
         );
       return state.length < maxCartLines ? [...state, result.data] : state;

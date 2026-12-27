@@ -57,8 +57,8 @@ export function buildOrderItems(lines: CartLine[]): {
   let subtotal = 0;
   const items: OrderItemSnapshot[] = validatedLines.map((line) => {
     const product = findProduct(line.productId);
-    if (!product) {
-      throw new Error("One of the selected items is no longer available.");
+    if (!product || !product.inStock || line.qty > product.stockCount) {
+      throw new Error("One of the selected items is out of stock.");
     }
     const lineTotal = product.price * line.qty;
     subtotal += lineTotal;

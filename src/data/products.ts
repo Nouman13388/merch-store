@@ -11,7 +11,7 @@ export type Product = {
   price: number;
   compareAtPrice?: number;
   inStock: boolean;
-  stockCount?: number;
+  stockCount: number;
   colors: string[];
   colorTags: string[];
   sizes: string[];
@@ -48,8 +48,7 @@ type ProductSeed = {
   category: Product["category"];
   price: number;
   compareAtPrice: number;
-  inStock: boolean;
-  stockCount?: number;
+  stockCount: number;
   colors: string[];
   colorTags?: string[];
   media: MediaKey[];
@@ -66,7 +65,6 @@ const catalog: ProductSeed[] = [
     category: "Clean Leather",
     price: 6500,
     compareAtPrice: 10000,
-    inStock: true,
     stockCount: 50,
     colors: ["Burgundy"],
     colorTags: ["Burgundy", "Brown"],
@@ -88,7 +86,6 @@ const catalog: ProductSeed[] = [
     category: "Clean Leather",
     price: 6500,
     compareAtPrice: 10000,
-    inStock: true,
     stockCount: 50,
     colors: ["Black"],
     media: [
@@ -117,7 +114,7 @@ const catalog: ProductSeed[] = [
     category: "Clean Leather",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["Green"],
     media: ["forestPrimary", "forestCloseup"],
     subtitle: "Dark green leather with tonal stitching",
@@ -132,7 +129,7 @@ const catalog: ProductSeed[] = [
     category: "Clean Leather",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["Brown"],
     media: ["espressoPrimary", "espressoCloseup"],
     subtitle: "Rich dark brown silhouette with metal zip",
@@ -147,7 +144,7 @@ const catalog: ProductSeed[] = [
     category: "Clean Leather",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["Cognac"],
     colorTags: ["Cognac", "Brown"],
     media: ["cognacPrimary", "cognacCloseup"],
@@ -163,7 +160,7 @@ const catalog: ProductSeed[] = [
     category: "Racing",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["Red"],
     colorTags: ["Red", "Black"],
     media: ["classicFront", "classicBack"],
@@ -179,7 +176,7 @@ const catalog: ProductSeed[] = [
     category: "Racing",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["Black"],
     colorTags: ["Black", "Red"],
     media: ["nightFront", "nightBack"],
@@ -195,7 +192,7 @@ const catalog: ProductSeed[] = [
     category: "Racing",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["Red"],
     colorTags: ["Red", "White", "Black"],
     media: ["triFront", "triBack"],
@@ -211,7 +208,7 @@ const catalog: ProductSeed[] = [
     category: "Racing",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["Black"],
     media: ["riderFront", "riderBack"],
     subtitle: "Contrast V piping & sleeve embroidery",
@@ -226,7 +223,7 @@ const catalog: ProductSeed[] = [
     category: "Racing",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["White"],
     colorTags: ["White", "Red"],
     media: ["stormFront", "stormBack"],
@@ -242,7 +239,7 @@ const catalog: ProductSeed[] = [
     category: "Racing",
     price: 7999,
     compareAtPrice: 10000,
-    inStock: false,
+    stockCount: 50,
     colors: ["Black"],
     colorTags: ["Black", "White"],
     media: ["gridFront", "gridBack"],
@@ -260,13 +257,13 @@ export const products: Product[] = catalog.map((item) => ({
   category: item.category,
   price: item.price,
   compareAtPrice: item.compareAtPrice,
-  inStock: item.inStock,
+  inStock: item.stockCount > 0,
   stockCount: item.stockCount,
   colors: item.colors,
   colorTags: item.colorTags ?? item.colors,
   sizes,
   images: item.media.map(getMedia),
-  badges: [item.inStock ? "In stock" : "Coming soon"],
+  badges: item.stockCount > 0 ? [] : ["Out of stock"],
   subtitle: item.subtitle,
   details: item.details,
   features: item.features,

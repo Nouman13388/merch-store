@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { findProduct } from "../../data/products";
 import { Drawer } from "../../components/ui/Drawer";
 import { Icon } from "../../components/ui/Icon";
 import { money } from "../../lib/money";
@@ -9,7 +8,6 @@ import { useCart } from "./CartProvider";
 export function CartDrawer() {
   const { open, setOpen, lines, subtotal, count } = useCart();
   const close = () => setOpen(false);
-  const hasPreorder = lines.some((l) => !findProduct(l.productId)?.inStock);
 
   return (
     <Drawer
@@ -21,9 +19,7 @@ export function CartDrawer() {
       className="cart-drawer"
     >
       <p className="muted small drawer-note">
-        {hasPreorder
-          ? "Includes pre-order item(s) — dispatch timing will be confirmed by phone."
-          : "Delivery across Pakistan in 4 to 5 days. Pay in cash on arrival."}
+        Delivery across Pakistan in 4 to 5 days. Pay in cash on arrival.
       </p>
       {lines.length ? (
         <>

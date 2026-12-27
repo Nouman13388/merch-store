@@ -51,9 +51,7 @@ export function ProductDetail({ product }: { product: Product }) {
           <div className="gallery">
             <div className="gallery-main">
               <Image image={product.images[active]} eager />
-              <Badge className={product.inStock ? "badge-stock" : ""}>
-                {product.inStock ? "In stock" : "Coming soon"}
-              </Badge>
+              {!product.inStock && <Badge>Out of stock</Badge>}
             </div>
             {product.images.length > 1 && (
               <div
@@ -105,8 +103,8 @@ export function ProductDetail({ product }: { product: Product }) {
                 {money(product.price)}{" "}
                 <span className="small muted">
                   {product.inStock
-                    ? `Launch price · In stock${product.stockCount ? ` (${product.stockCount} pcs batch)` : ""}`
-                    : "Launch price · Pre-order / Coming soon"}
+                    ? `In stock (${product.stockCount} pcs available)`
+                    : "Currently out of stock"}
                 </span>
               </p>
               <p className="muted">{product.subtitle}</p>
@@ -120,8 +118,8 @@ export function ProductDetail({ product }: { product: Product }) {
                     </>
                   ) : (
                     <>
-                      <strong>Pre-order / Coming soon</strong> · Dispatch date
-                      and delivery charge confirmed by phone before shipping
+                      <strong>Currently out of stock</strong> · Message us on
+                      WhatsApp for restock updates
                     </>
                   )}
                 </li>

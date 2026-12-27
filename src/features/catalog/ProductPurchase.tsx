@@ -25,9 +25,24 @@ export function ProductPurchase({
   const cart = useCart();
 
   function add() {
+    if (!product.inStock || product.stockCount <= 0) {
+      setError("This jacket is currently out of stock.");
+      return;
+    }
     if (!size) {
       setError("Please select a size first.");
       sizes.current?.querySelector("button")?.focus();
+      return;
+    }
+    const existingQty =
+      cart.lines.find(
+        (line) =>
+          line.productId === product.id &&
+          line.size === size &&
+          line.color === color,
+      )?.qty ?? 0;
+    if (existingQty + qty > product.stockCount) {
+      setError(`Only ${product.stockCount} pieces available in stock.`);
       return;
     }
     if (
@@ -93,27 +108,42 @@ export function ProductPurchase({
         </p>
       )}
       <div className="purchase-actions">
-        <QuantityStepper quantity={qty} onChange={setQty} />
-        <Button onClick={add} disabled={!cart.ready}>
-          {product.inStock ? "Add to bag" : "Pre-order"}
-          <span aria-hidden="true">—</span> {money(product.price * qty)}
+        <QuantityStepper
+          quantity={qty}
+          onChange={(next) =>
+            setQty(Math.min(Math.max(1, product.stockCount), next))
+          }
+        />
+        <Button onClick={add} disabled={!cart.ready || !product.inStock}>
+          {product.inStock ? (
+            <>
+              Add to bag <span aria-hidden="true">—</span>{" "}
+              {money(product.price * qty)}
+            </>
+          ) : (
+            "Out of stock"
+          )}
         </Button>
       </div>
       <p className="small muted">
         {product.inStock
           ? "Cash on Delivery across Pakistan. Confirmed by phone before dispatch."
-          : "Coming soon batch. Place a COD pre-order and we will confirm availability before shipping."}
+          : "This jacket is currently out of stock."}
       </p>
       {!compact && (
         <div className="mobile-add-bar">
           <div>
             <strong>{product.name}</strong>
             <span className="muted small">
-              {size ? `${color} / ${size}` : "Choose your size"}
+              {!product.inStock
+                ? "Out of stock"
+                : size
+                  ? `${color} / ${size}`
+                  : "Choose your size"}
             </span>
           </div>
-          <Button onClick={add} disabled={!cart.ready}>
-            Add · {money(product.price * qty)}
+          <Button onClick={add} disabled={!cart.ready || !product.inStock}>
+            {product.inStock ? `Add · ${money(product.price * qty)}` : "Out of stock"}
           </Button>
         </div>
       )}

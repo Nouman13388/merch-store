@@ -113,7 +113,7 @@ export function productJsonLd(product: Product) {
       price: String(product.price),
       availability: product.inStock
         ? "https://schema.org/InStock"
-        : "https://schema.org/PreOrder",
+        : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",

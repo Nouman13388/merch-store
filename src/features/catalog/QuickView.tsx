@@ -33,7 +33,7 @@ export function QuickView({
                 )}{" "}
               {money(product.price)}{" "}
               <span className="muted small">
-                PKR · {product.inStock ? "In stock" : "Coming soon"}
+                PKR · {product.inStock ? "In stock" : "Out of stock"}
               </span>
             </p>
             <p className="muted">{product.subtitle}</p>

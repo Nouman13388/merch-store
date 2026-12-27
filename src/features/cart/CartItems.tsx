@@ -25,7 +25,7 @@ export function CartItems({ onNavigate }: { onNavigate?: () => void }) {
               <p className="eyebrow muted">
                 {product.category}
                 {!product.inStock && (
-                  <span className="preorder-tag">Pre-order</span>
+                  <span className="preorder-tag">Out of stock</span>
                 )}
               </p>
               <div className="row">

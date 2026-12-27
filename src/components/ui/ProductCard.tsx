@@ -55,7 +55,7 @@ export function ProductCard({
         <div className="row">
           <span className="eyebrow">{product.category}</span>
           <span className="muted small">
-            {product.inStock ? "Ready to ship" : "Coming soon"}
+            {product.inStock ? "In stock" : "Out of stock"}
           </span>
         </div>
       </div>

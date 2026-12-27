@@ -20,9 +20,9 @@ test("add merges matching choices, separates variants, and clamps quantity", () 
   assert.equal(cartSubtotal(state), 13000);
   const merged = cartReducer(state, {
     type: "add",
-    line: { ...line, qty: 99 },
+    line: { ...line, qty: 50 },
   });
-  assert.equal(merged[0].qty, 99);
+  assert.equal(merged[0].qty, 50);
   assert.equal(state[0].qty, 2);
   const variant = cartReducer(state, {
     type: "add",
@@ -37,12 +37,16 @@ test("add merges matching choices, separates variants, and clamps quantity", () 
 
 test("quantity, remove and clear are immutable and bounded", () => {
   const state = [line];
-  assert.equal(
+  assert.deepEqual(
     cartReducer(state, { type: "set", key: lineKey(line), qty: 0 }),
     state,
   );
-  assert.equal(
+  assert.deepEqual(
     cartReducer(state, { type: "set", key: lineKey(line), qty: 2.1 }),
+    state,
+  );
+  assert.deepEqual(
+    cartReducer(state, { type: "set", key: lineKey(line), qty: 51 }),
     state,
   );
   assert.equal(
