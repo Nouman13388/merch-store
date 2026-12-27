@@ -10,6 +10,9 @@ const securityHeadersMiddleware = createMiddleware({ type: "request" }).server(
         result.response.headers.set(key, value);
       }
     }
+    if (result.response.status === 404 && !result.response.headers.has("X-Robots-Tag")) {
+      result.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
     return result;
   },
 );

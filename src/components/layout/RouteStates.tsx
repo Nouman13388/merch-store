@@ -8,6 +8,7 @@ export function NotFound() {
   return (
     <>
       <title>{`Page not found | ${siteName}`}</title>
+      <meta name="robots" content="noindex, nofollow" />
       <section className="container not-found">
         <p className="eyebrow muted">Error 404 / Page not found</p>
         <h1>
