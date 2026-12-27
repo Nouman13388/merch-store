@@ -3441,8 +3441,10 @@ legend {
 .adm-media-picker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-auto-rows: max-content;
+  align-items: start;
   gap: 10px;
-  max-height: 340px;
+  max-height: 360px;
   overflow-y: auto;
   padding: 12px;
   border: 1px solid var(--line);
@@ -3453,6 +3455,7 @@ legend {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  width: 100%;
   min-width: 0;
   padding: 6px;
   border: 2px solid var(--line);
@@ -3465,7 +3468,8 @@ legend {
 .adm-pick-img-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 118px;
+  flex: 0 0 118px;
   border-radius: 5px;
   overflow: hidden;
   background: var(--surface);
@@ -3474,6 +3478,7 @@ legend {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   display: block;
 }
 .adm-pick-check {
