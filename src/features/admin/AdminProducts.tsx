@@ -1,19 +1,43 @@
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { Button } from "../../components/ui/Button";
 import { Chip } from "../../components/ui/Chip";
 import { money } from "../../lib/money";
 import { discountPercentOff } from "../checkout/discountModel";
-import { deleteAdminProductFn } from "../../server/catalog";
-import type { AdminProduct, ProductStatus } from "../../server/catalog";
+import {
+  bulkUpdateAdminProductsFn,
+  deleteAdminProductFn,
+} from "../../server/catalog";
+import type {
+  AdminProduct,
+  BulkProductsAction,
+  ProductStatus,
+} from "../../server/catalog";
 
 export function AdminProducts({ products }: { products: AdminProduct[] }) {
   const router = useRouter();
   const [filter, setFilter] = useState<"all" | ProductStatus | "out">("all");
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkStock, setBulkStock] = useState("50");
+  const [bulkSalePct, setBulkSalePct] = useState("20");
+  const [bulkBusy, setBulkBusy] = useState(false);
   const [busyId, setBusyId] = useState("");
+  const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
+  const selectAllRef = useRef<HTMLInputElement>(null);
+
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+
+  // Drop stale selections if products were deleted
+  useEffect(() => {
+    const validIds = new Set(products.map((p) => p.id));
+    setSelectedIds((prev) => {
+      const next = prev.filter((id) => validIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [products]);
 
   const counts = useMemo(() => {
     let active = 0;
@@ -43,14 +67,82 @@ export function AdminProducts({ products }: { products: AdminProduct[] }) {
     });
   }, [products, filter, deferredSearch]);
 
+  const visibleSelectedCount = useMemo(
+    () => filtered.reduce((n, p) => n + (selectedSet.has(p.id) ? 1 : 0), 0),
+    [filtered, selectedSet],
+  );
+  const allVisibleSelected =
+    filtered.length > 0 && visibleSelectedCount === filtered.length;
+  const someVisibleSelected =
+    visibleSelectedCount > 0 && visibleSelectedCount < filtered.length;
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someVisibleSelected;
+    }
+  }, [someVisibleSelected]);
+
+  function toggleRow(id: string) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  function toggleAllVisible() {
+    if (allVisibleSelected) {
+      const visibleIds = new Set(filtered.map((p) => p.id));
+      setSelectedIds((prev) => prev.filter((id) => !visibleIds.has(id)));
+    } else {
+      const merged = new Set(selectedIds);
+      for (const p of filtered) merged.add(p.id);
+      setSelectedIds([...merged]);
+    }
+  }
+
+  async function runBulkAction(
+    payload: BulkProductsAction,
+    successMessage: (updated: number) => string,
+  ) {
+    if (bulkBusy || selectedIds.length === 0) return;
+    setBulkBusy(true);
+    setError("");
+    setFeedback("");
+    try {
+      const res = await bulkUpdateAdminProductsFn({ data: payload });
+      setFeedback(successMessage(res.updated));
+      setSelectedIds([]);
+      await router.invalidate();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not complete bulk action.",
+      );
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function handleBulkDelete() {
+    const count = selectedIds.length;
+    if (!count || bulkBusy) return;
+    const ok = window.confirm(
+      `Delete ${count} selected ${count === 1 ? "product" : "products"}? Existing order history keeps its product snapshots.`,
+    );
+    if (!ok) return;
+    await runBulkAction(
+      { action: "delete", ids: selectedIds },
+      (n) => `Deleted ${n} ${n === 1 ? "product" : "products"}.`,
+    );
+  }
+
   async function handleDelete(product: AdminProduct) {
-    if (busyId) return;
+    if (busyId || bulkBusy) return;
     const confirmed = window.confirm(
       `Delete "${product.name}" from the catalog? Existing order history will keep its product snapshot.`,
     );
     if (!confirmed) return;
     setBusyId(product.id);
     setError("");
+    setFeedback("");
     try {
       await deleteAdminProductFn({ data: { id: product.id } });
       await router.invalidate();
@@ -99,6 +191,147 @@ export function AdminProducts({ products }: { products: AdminProduct[] }) {
         </div>
       </div>
 
+      {selectedIds.length > 0 && (
+        <section
+          className="adm-bulk-bar"
+          aria-label="Bulk actions for selected products"
+        >
+          <div className="adm-bulk-head">
+            <strong>
+              {selectedIds.length}{" "}
+              {selectedIds.length === 1 ? "product" : "products"} selected
+            </strong>
+            <button
+              type="button"
+              className="adm-bulk-clear"
+              onClick={() => setSelectedIds([])}
+              disabled={bulkBusy}
+            >
+              Clear selection
+            </button>
+          </div>
+          <div className="adm-bulk-controls">
+            <div className="adm-bulk-group">
+              <button
+                type="button"
+                className="adm-bulk-btn"
+                disabled={bulkBusy}
+                onClick={() =>
+                  runBulkAction(
+                    { action: "set_status", ids: selectedIds, status: "active" },
+                    (n) => `Published ${n} ${n === 1 ? "product" : "products"} to Active.`,
+                  )
+                }
+              >
+                Set Active
+              </button>
+              <button
+                type="button"
+                className="adm-bulk-btn"
+                disabled={bulkBusy}
+                onClick={() =>
+                  runBulkAction(
+                    { action: "set_status", ids: selectedIds, status: "draft" },
+                    (n) => `Moved ${n} ${n === 1 ? "product" : "products"} to Draft.`,
+                  )
+                }
+              >
+                Set Draft
+              </button>
+            </div>
+
+            <div className="adm-bulk-group">
+              <label htmlFor="bulk-stock-input" className="adm-bulk-label">
+                Stock
+              </label>
+              <input
+                id="bulk-stock-input"
+                type="number"
+                min={0}
+                max={100000}
+                className="adm-bulk-input"
+                value={bulkStock}
+                onChange={(e) => setBulkStock(e.target.value)}
+              />
+              <button
+                type="button"
+                className="adm-bulk-btn"
+                disabled={bulkBusy}
+                onClick={() =>
+                  runBulkAction(
+                    {
+                      action: "set_stock",
+                      ids: selectedIds,
+                      stockCount: Math.max(0, Number(bulkStock) || 0),
+                    },
+                    (n) =>
+                      `Updated stock to ${Math.max(0, Number(bulkStock) || 0)} on ${n} ${n === 1 ? "product" : "products"}.`,
+                  )
+                }
+              >
+                Update stock
+              </button>
+            </div>
+
+            <div className="adm-bulk-group">
+              <label htmlFor="bulk-sale-input" className="adm-bulk-label">
+                Sale %
+              </label>
+              <input
+                id="bulk-sale-input"
+                type="number"
+                min={5}
+                max={80}
+                className="adm-bulk-input"
+                value={bulkSalePct}
+                onChange={(e) => setBulkSalePct(e.target.value)}
+              />
+              <button
+                type="button"
+                className="adm-bulk-btn"
+                disabled={bulkBusy}
+                onClick={() => {
+                  const pct = Math.min(80, Math.max(5, Number(bulkSalePct) || 5));
+                  return runBulkAction(
+                    { action: "apply_sale", ids: selectedIds, percentOff: pct },
+                    (n) => `Applied ${pct}% OFF to ${n} ${n === 1 ? "product" : "products"}.`,
+                  );
+                }}
+              >
+                Apply sale
+              </button>
+              <button
+                type="button"
+                className="adm-bulk-btn"
+                disabled={bulkBusy}
+                onClick={() =>
+                  runBulkAction(
+                    { action: "apply_sale", ids: selectedIds, percentOff: 0 },
+                    (n) => `Cleared sale pricing on ${n} ${n === 1 ? "product" : "products"}.`,
+                  )
+                }
+              >
+                Clear sale
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="adm-bulk-btn is-danger"
+              disabled={bulkBusy}
+              onClick={handleBulkDelete}
+            >
+              {bulkBusy ? "Working…" : "Delete"}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {feedback && (
+        <p role="status" className="success-text small">
+          {feedback}
+        </p>
+      )}
       {error && (
         <p role="alert" className="error-text">
           {error}
@@ -115,6 +348,16 @@ export function AdminProducts({ products }: { products: AdminProduct[] }) {
           <table className="admin-table">
             <thead>
               <tr>
+                <th className="adm-check-col">
+                  <input
+                    ref={selectAllRef}
+                    type="checkbox"
+                    className="adm-checkbox"
+                    aria-label="Select all visible products"
+                    checked={allVisibleSelected}
+                    onChange={toggleAllVisible}
+                  />
+                </th>
                 <th>Product</th>
                 <th>Status</th>
                 <th>Inventory</th>
@@ -129,8 +372,21 @@ export function AdminProducts({ products }: { products: AdminProduct[] }) {
                   product.price,
                   product.compareAtPrice,
                 );
+                const isSelected = selectedSet.has(product.id);
                 return (
-                  <tr key={product.id}>
+                  <tr
+                    key={product.id}
+                    className={isSelected ? "is-selected" : undefined}
+                  >
+                    <td className="adm-check-col">
+                      <input
+                        type="checkbox"
+                        className="adm-checkbox"
+                        aria-label={`Select ${product.name}`}
+                        checked={isSelected}
+                        onChange={() => toggleRow(product.id)}
+                      />
+                    </td>
                     <td>
                       <div className="adm-prod-cell">
                         {product.images[0] && (
@@ -203,7 +459,7 @@ export function AdminProducts({ products }: { products: AdminProduct[] }) {
                         <Button
                           secondary
                           className="adm-btn-sm"
-                          disabled={busyId === product.id}
+                          disabled={busyId === product.id || bulkBusy}
                           onClick={() => handleDelete(product)}
                         >
                           {busyId === product.id ? "…" : "Delete"}

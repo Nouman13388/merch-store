@@ -443,3 +443,116 @@ export const applyBulkSaleFn = createServerFn({ method: "POST" })
     if (stmts.length) await env.DB.batch(stmts);
     return { updated: stmts.length };
   });
+
+const bulkIdsSchema = z
+  .array(z.string().trim().min(1).max(60))
+  .min(1, "Select at least one product")
+  .max(100, "Maximum 100 products per bulk action");
+
+export const bulkProductsActionSchema = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("set_status"),
+      ids: bulkIdsSchema,
+      status: z.enum(["active", "draft", "archived"]),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("set_stock"),
+      ids: bulkIdsSchema,
+      stockCount: z.coerce.number().int().min(0).max(100000),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("apply_sale"),
+      ids: bulkIdsSchema,
+      percentOff: z.coerce.number().int().min(0).max(80),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("delete"),
+      ids: bulkIdsSchema,
+    })
+    .strict(),
+]);
+
+export type BulkProductsAction = z.infer<typeof bulkProductsActionSchema>;
+
+/**
+ * Performs atomic batched bulk updates or deletions on admin-selected products.
+ */
+export const bulkUpdateAdminProductsFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => bulkProductsActionSchema.parse(raw))
+  .handler(async ({ data }): Promise<{ updated: number }> => {
+    await requireAdmin();
+    const env = getEnv();
+    const request = getRequest();
+    if (!isAllowedOrigin(request, env)) throw new Error("Invalid request origin.");
+    await ensureProductsSeeded(env);
+
+    const uniqueIds = [...new Set(data.ids)];
+    const now = new Date().toISOString();
+
+    if (data.action === "set_status") {
+      const stmts = uniqueIds.map((id) =>
+        env.DB.prepare(
+          `UPDATE products SET status = ?1, updated_at = ?2 WHERE id = ?3`,
+        ).bind(data.status, now, id),
+      );
+      await env.DB.batch(stmts);
+      return { updated: uniqueIds.length };
+    }
+
+    if (data.action === "set_stock") {
+      const stmts = uniqueIds.map((id) =>
+        env.DB.prepare(
+          `UPDATE products SET stock_count = ?1, updated_at = ?2 WHERE id = ?3`,
+        ).bind(data.stockCount, now, id),
+      );
+      await env.DB.batch(stmts);
+      return { updated: uniqueIds.length };
+    }
+
+    if (data.action === "delete") {
+      const stmts = uniqueIds.map((id) =>
+        env.DB.prepare(`DELETE FROM products WHERE id = ?1`).bind(id),
+      );
+      await env.DB.batch(stmts);
+      return { updated: uniqueIds.length };
+    }
+
+    // apply_sale: fetch selected rows to preserve original compare_at_price as base
+    const placeholders = uniqueIds.map((_, i) => `?${i + 1}`).join(",");
+    const rows = (
+      await env.DB.prepare(
+        `SELECT id, price, compare_at_price FROM products WHERE id IN (${placeholders})`,
+      )
+        .bind(...uniqueIds)
+        .all<{ id: string; price: number; compare_at_price: number | null }>()
+    ).results ?? [];
+
+    const stmts = rows.map((row) => {
+      const basePrice =
+        row.compare_at_price && row.compare_at_price > row.price
+          ? Number(row.compare_at_price)
+          : Number(row.price);
+      if (data.percentOff === 0) {
+        return env.DB.prepare(
+          `UPDATE products SET price = ?1, compare_at_price = NULL, updated_at = ?2 WHERE id = ?3`,
+        ).bind(basePrice, now, row.id);
+      }
+      const salePrice = Math.max(
+        1,
+        Math.round((basePrice * (100 - data.percentOff)) / 100),
+      );
+      return env.DB.prepare(
+        `UPDATE products SET price = ?1, compare_at_price = ?2, updated_at = ?3 WHERE id = ?4`,
+      ).bind(salePrice, basePrice, now, row.id);
+    });
+
+    if (stmts.length) await env.DB.batch(stmts);
+    return { updated: stmts.length };
+  });

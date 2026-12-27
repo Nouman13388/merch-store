@@ -3859,3 +3859,117 @@ legend {
   gap: 10px;
   justify-items: start;
 }
+
+/* Admin multi-select & bulk actions bar */
+.adm-check-col {
+  width: 44px;
+  padding-inline: 12px !important;
+  text-align: center;
+}
+.adm-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.admin-table tbody tr.is-selected {
+  background: #fff5f6;
+}
+.adm-bulk-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  background: #141518;
+  color: #f4f4f5;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 10px 28px rgba(18, 18, 18, 0.22);
+}
+.adm-bulk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.adm-bulk-clear {
+  background: transparent;
+  border: 0;
+  color: #d4d4d8;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.adm-bulk-clear:hover {
+  color: #fff;
+}
+.adm-bulk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.adm-bulk-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.adm-bulk-label {
+  font-size: 11px;
+  color: #a1a1aa;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.adm-bulk-input {
+  width: 68px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid #353841;
+  background: #1f2127;
+  color: #fff;
+  font-size: 13px;
+}
+.adm-bulk-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #353841;
+  background: #23252b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.adm-bulk-btn:hover:not(:disabled) {
+  background: #30333c;
+  border-color: #525663;
+}
+.adm-bulk-btn.is-danger {
+  border-color: #7f1d2d;
+  background: var(--primary);
+  color: #fff;
+  margin-left: auto;
+}
+.adm-bulk-btn.is-danger:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.adm-bulk-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 960px) {
+  .adm-bulk-bar {
+    top: 68px;
+  }
+  .adm-bulk-btn.is-danger {
+    margin-left: 0;
+  }
+}
