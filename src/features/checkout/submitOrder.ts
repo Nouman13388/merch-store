@@ -10,6 +10,7 @@ export async function submitOrder(
   values: CheckoutValues,
   lines: CartLine[],
   note = "",
+  discountCode = "",
 ): Promise<OrderReceipt> {
   const metaEventId = createEventId();
   return createOrderFn({
@@ -17,6 +18,7 @@ export async function submitOrder(
       values,
       lines,
       note,
+      discountCode,
       metaEventId,
     },
   });

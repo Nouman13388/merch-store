@@ -77,23 +77,35 @@ export function Confirmation() {
               </span>
             </div>
             {receipt.lines.map((line) => {
-              const p = findProduct(line.productId)!;
+              const snap = receipt.items?.find(
+                (i) =>
+                  i.productId === line.productId &&
+                  i.size === line.size &&
+                  i.color === line.color,
+              );
+              const p = findProduct(line.productId);
               return (
                 <div className="receipt-item" key={lineKey(line)}>
-                  <Image image={p.images[0]} />
+                  {p?.images[0] && <Image image={p.images[0]} />}
                   <div>
-                    <p className="eyebrow muted">{p.category}</p>
-                    <h3>{p.name}</h3>
+                    <p className="eyebrow muted">{p?.category || "Leather Jacket"}</p>
+                    <h3>{snap?.productName || p?.name || line.productId}</h3>
                     <p className="small muted">
                       {line.color} / Size {line.size} / Qty {line.qty}
                     </p>
                   </div>
-                  <span>{money(p.price * line.qty)}</span>
+                  <span>{money(snap?.lineTotal ?? (p?.price ?? 0) * line.qty)}</span>
                 </div>
               );
             })}
+            {receipt.discountAmount > 0 && (
+              <div className="row small success-text" style={{ paddingTop: 12 }}>
+                <span>Discount ({receipt.discountCode})</span>
+                <span>-{money(receipt.discountAmount)}</span>
+              </div>
+            )}
             <div className="summary-total row">
-              <span className="serif">Merchandise subtotal</span>
+              <span className="serif">Payable COD total</span>
               <span className="serif">{money(receipt.total)}</span>
             </div>
             <p className="small muted">

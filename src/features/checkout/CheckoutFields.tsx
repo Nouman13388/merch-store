@@ -32,6 +32,7 @@ export function CheckoutFields({
             id="checkout-phone"
             label="Phone / WhatsApp number"
             type="tel"
+            inputMode="tel"
             required
             autoComplete="tel"
             placeholder="0300 1234567"

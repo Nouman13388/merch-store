@@ -1,4 +1,9 @@
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Scripts,
+  createRootRoute,
+  useRouterState,
+} from "@tanstack/react-router";
 import { metaDomainVerification, siteDescription } from "../data/site";
 import { faviconHref } from "../components/ui/BrandLogo";
 import { organizationJsonLd } from "../lib/meta";
@@ -19,7 +24,12 @@ export const Route = createRootRoute({
       { name: "description", content: siteDescription },
       { name: "theme-color", content: "#c8102e" },
       ...(metaDomainVerification
-        ? [{ name: "facebook-domain-verification", content: metaDomainVerification }]
+        ? [
+            {
+              name: "facebook-domain-verification",
+              content: metaDomainVerification,
+            },
+          ]
         : []),
     ],
     links: [
@@ -32,32 +42,46 @@ export const Route = createRootRoute({
 });
 
 function Document({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdmin = pathname.startsWith("/admin");
+
   return (
     <html lang="en" data-theme="redline">
       <head>
         <HeadContent />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd()),
-          }}
-        />
+        {!isAdmin && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(organizationJsonLd()),
+            }}
+          />
+        )}
       </head>
-      <body>
+      <body className={isAdmin ? "is-admin-body" : undefined}>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <CartProvider>
-          <OrderProvider>
-            <Header />
+        {isAdmin ? (
+          <>
             <RouteFocus />
             <main id="main" tabIndex={-1}>
               {children}
             </main>
-            <Footer />
-            <CartDrawer />
-          </OrderProvider>
-        </CartProvider>
+          </>
+        ) : (
+          <CartProvider>
+            <OrderProvider>
+              <Header />
+              <RouteFocus />
+              <main id="main" tabIndex={-1}>
+                {children}
+              </main>
+              <Footer />
+              <CartDrawer />
+            </OrderProvider>
+          </CartProvider>
+        )}
         <Scripts />
       </body>
     </html>

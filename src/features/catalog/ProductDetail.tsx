@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { products } from "../../data/products";
+import { products as fallbackProducts } from "../../data/products";
 import type { Product } from "../../data/products";
 import {
   paymentCopy,
@@ -17,8 +17,16 @@ import { breadcrumbJsonLd, productJsonLd } from "../../lib/meta";
 import { trackViewContent } from "../../lib/pixel";
 import { ProductPurchase } from "./ProductPurchase";
 
-export function ProductDetail({ product }: { product: Product }) {
+export function ProductDetail({
+  product,
+  related,
+}: {
+  product: Product;
+  related?: Product[];
+}) {
   const [active, setActive] = useState(0);
+  const relatedList =
+    related ?? fallbackProducts.filter((p) => p.id !== product.id).slice(0, 4);
 
   useEffect(() => {
     trackViewContent(product);
@@ -170,12 +178,9 @@ export function ProductDetail({ product }: { product: Product }) {
           </Link>
         </div>
         <div className="product-grid">
-          {products
-            .filter((p) => p.id !== product.id)
-            .slice(0, 4)
-            .map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+          {relatedList.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
         </div>
       </section>
     </div>

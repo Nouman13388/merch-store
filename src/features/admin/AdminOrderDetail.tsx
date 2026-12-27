@@ -28,6 +28,11 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
 
+  const payable =
+    Number(data.order.total) > 0
+      ? Number(data.order.total)
+      : Number(data.order.subtotal);
+
   async function saveStatus(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
@@ -35,10 +40,15 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
     setFeedback("");
     setError("");
     try {
-      await updateAdminOrderStatusFn({
+      const result = await updateAdminOrderStatusFn({
         data: { id: data.order.id, status },
       });
-      setFeedback(`Order status updated to ${ORDER_STATUS_LABELS[status]}.`);
+      const stockNote = result.stockDeducted
+        ? " Inventory deducted."
+        : " Inventory in stock (not deducted / restored).";
+      setFeedback(
+        `Status updated to ${ORDER_STATUS_LABELS[status]}.${stockNote}`,
+      );
       await router.invalidate();
     } catch (err) {
       setError(
@@ -50,20 +60,23 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
   }
 
   return (
-    <div className="container admin-page">
+    <div className="adm-content">
       <Link className="text-link" to="/admin">
         ← Back to orders
       </Link>
-      <div className="page-title">
-        <div className="row admin-header-row">
-          <div>
-            <p className="eyebrow muted">
-              Placed {new Date(data.order.created_at).toLocaleString("en-GB")}
-            </p>
-            <h1>Order {data.order.id}</h1>
-          </div>
+      <div className="adm-page-head">
+        <div>
+          <p className="eyebrow muted">
+            Placed {new Date(data.order.created_at).toLocaleString("en-GB")}
+          </p>
+          <h1>Order {data.order.id}</h1>
+        </div>
+        <div className="admin-actions">
           <span className={`status-pill status-${data.order.status}`}>
             {ORDER_STATUS_LABELS[data.order.status]}
+          </span>
+          <span className="status-pill">
+            {data.order.stock_deducted ? "Stock deducted" : "Stock not deducted"}
           </span>
         </div>
       </div>
@@ -151,8 +164,9 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
             )}
           </form>
           <p className="small muted">
-            Tip: Only move an order to <strong>Confirmed</strong> after
-            verifying the customer by phone or WhatsApp.
+            Moving to <strong>Confirmed</strong> automatically deducts product
+            stock in D1 (and triggers Meta CAPI Purchase if configured).
+            Cancelling a confirmed order automatically restores stock.
           </p>
         </section>
       </div>
@@ -160,7 +174,7 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
       <section className="admin-card admin-items-card">
         <div className="row">
           <h2>Items</h2>
-          <strong>{money(Number(data.order.subtotal))}</strong>
+          <strong>{money(payable)}</strong>
         </div>
         <div className="admin-table-wrap">
           <table className="admin-table">
@@ -187,6 +201,22 @@ export function AdminOrderDetail({ data }: { data: OrderDetailData }) {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="adm-order-totals">
+          <div className="row small muted">
+            <span>Subtotal</span>
+            <span>{money(Number(data.order.subtotal))}</span>
+          </div>
+          {Number(data.order.discount_amount) > 0 && (
+            <div className="row small success-text">
+              <span>Discount ({data.order.discount_code || "PROMO"})</span>
+              <span>-{money(Number(data.order.discount_amount))}</span>
+            </div>
+          )}
+          <div className="row">
+            <strong>Payable COD total</strong>
+            <strong>{money(payable)}</strong>
+          </div>
         </div>
       </section>
     </div>

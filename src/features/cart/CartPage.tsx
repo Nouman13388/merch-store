@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useCart } from "./CartProvider";
 import { CartItems } from "./CartItems";
 import { money } from "../../lib/money";
-import { products } from "../../data/products";
 import { paymentCopy, returnsCopy, shippingCopy } from "../../data/site";
 import { ProductCard } from "../../components/ui/ProductCard";
 import { Icon } from "../../components/ui/Icon";
@@ -92,7 +91,7 @@ export function CartPage() {
           </div>
         </div>
         <div className="product-grid">
-          {products.slice(0, 4).map((p) => (
+          {cart.catalog.slice(0, 4).map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
         </div>

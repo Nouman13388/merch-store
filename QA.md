@@ -5,10 +5,15 @@
 - **Stack:** TanStack Start + React 19 + TypeScript + Cloudflare Workers + Cloudflare D1 + Better Auth (`kysely-d1`, Web Crypto `PBKDF2-SHA256`)
 - **Cloudflare Worker:** `redline-store` (`https://redlineclothing.store` / `https://redline-store.m-nabeelakbar030.workers.dev`)
 - **Cloudflare Account ID:** `8fc823f6d0dbc83453dbbec20ba149f5`
-- **D1 Database:** `redline-orders` (APAC, ID `f86989fb-5686-4c55-8da8-74c892a19a89`, binding `DB`, migrations `0001_init.sql`, `0002_meta_attribution.sql`)
+- **D1 Database:** `redline-orders` (APAC, ID `f86989fb-5686-4c55-8da8-74c892a19a89`, binding `DB`, migrations `0001_init.sql`, `0002_meta_attribution.sql`, `0003_catalog_discounts.sql`)
 - **Rate Limits:** `CHECKOUT_LIMITER` (5 req / 60s), `AUTH_LIMITER` (10 req / 60s)
 - **Media Config:** Single source of truth in `src/data/media.ts` (`MEDIA_BASE_URL` + fixed logical keys)
-- **Order Flow:** COD orders start as `pending` → admin verifies → `confirmed` → `processing` → `completed` | `cancelled`. Meta Pixel fires `Lead` on COD submit; server-side Meta CAPI fires `Purchase` only when admin sets `confirmed`.
+- **Admin Portal (Isolated Shell):** `/admin/*` uses a dedicated Shopify-style Admin Shell (`AdminShell.tsx`, desktop sidebar + mobile slide-out drawer) completely decoupled from storefront `<Header />`, `<Footer />`, and `<CartDrawer />`.
+  - `/admin` — Orders queue with search, status filters, CSV export, and COD confirmation.
+  - `/admin/products` — Full D1-backed Products CRUD (create/edit/delete, active/draft/archived status, regular & compare-at sale price, stock count, WebP media library picker + external HTTPS image URL support).
+  - `/admin/discounts` — Promo/coupon codes (`%` or fixed PKR off, min order, max uses, expiry, pause/activate/delete) + bulk category/storewide % sale helper.
+  - `/admin/security` — Signed-in password rotation (`revokeOtherSessions: true`).
+- **Order & Stock Flow:** COD orders start as `pending` → admin verifies → `confirmed` (automatically decrements `products.stock_count` in D1 idempotently via `orders.stock_deducted` and fires server-side Meta CAPI `Purchase`) → `processing` → `completed` | `cancelled` (automatically restores stock if previously deducted). Meta Pixel fires `Lead` on COD submit.
 
 ## Pending Production Setup (Owner)
 - [x] Replace placeholder images in `public/images/` and update filenames in `src/data/media.ts` (all 34 real Red.Line assets converted to sRGB sharp-YUV WebP: `14.17 MB -> 2.00 MB`, 85.9% reduction)

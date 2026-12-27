@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { getCookie, getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { currencyCode } from "../data/site";
-import { lineSchema } from "../features/cart/model";
+import { rawLineSchema } from "../features/cart/model";
+import { evaluateDiscount } from "../features/checkout/discountModel";
 import { checkoutSchema } from "../features/checkout/schema";
 import {
   buildOrderItems,
@@ -16,6 +17,8 @@ import type {
   OrderStatus,
 } from "../features/checkout/orderModel";
 import { getAdminSession, requireAdmin } from "./auth";
+import { ensureProductsSeeded, getProductMapByIds } from "./catalog";
+import { findDiscountByCode } from "./discounts";
 import { getEnv } from "./env";
 import { sendMetaConfirmedPurchase } from "./metaCapi";
 import { notifyOrderCreated } from "./notifications";
@@ -29,8 +32,9 @@ import {
 const createOrderInputSchema = z
   .object({
     values: checkoutSchema,
-    lines: z.array(lineSchema).min(1).max(50),
+    lines: z.array(rawLineSchema).min(1).max(50),
     note: z.string().trim().max(500).default(""),
+    discountCode: z.string().trim().max(32).default(""),
     metaEventId: z.string().trim().max(80).default(""),
   })
   .strict();
@@ -45,6 +49,10 @@ export type AdminOrderRow = {
   address: string;
   note: string;
   subtotal: number;
+  discount_code: string;
+  discount_amount: number;
+  total: number;
+  stock_deducted: number;
   currency: string;
   meta_event_id: string;
   meta_fbp?: string;
@@ -63,6 +71,11 @@ export type AdminOrderDetail = {
   items: OrderItemSnapshot[];
 };
 
+const orderPayableTotal = (row: Pick<AdminOrderRow, "subtotal" | "total" | "discount_amount">) =>
+  Number(row.total) > 0
+    ? Number(row.total)
+    : Math.max(0, Number(row.subtotal) - (Number(row.discount_amount) || 0));
+
 export const createOrderFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => createOrderInputSchema.parse(raw))
   .handler(async ({ data }): Promise<OrderReceipt> => {
@@ -74,14 +87,42 @@ export const createOrderFn = createServerFn({ method: "POST" })
     }
 
     const ip = getClientIp(request);
-    const allowed = await enforceRateLimit(env.CHECKOUT_LIMITER, `checkout:${ip}`);
+    const allowed = await enforceRateLimit(
+      env.CHECKOUT_LIMITER,
+      `checkout:${ip}`,
+    );
     if (!allowed) {
       throw new Error(
         "Too many order attempts. Please wait a minute and try again.",
       );
     }
 
-    const { validatedLines, items, subtotal } = buildOrderItems(data.lines);
+    // Load live product pricing & stock from D1
+    const productMap = await getProductMapByIds(
+      env,
+      data.lines.map((l) => l.productId),
+    );
+    const { validatedLines, items, subtotal } = buildOrderItems(
+      data.lines,
+      productMap,
+    );
+
+    // Authoritative server-side promo code validation
+    let discountCode = "";
+    let discountAmount = 0;
+    let discountId = "";
+    if (data.discountCode) {
+      const rule = await findDiscountByCode(env, data.discountCode);
+      const checked = evaluateDiscount(rule, subtotal);
+      if (!checked.valid) {
+        throw new Error(checked.message);
+      }
+      discountCode = checked.code;
+      discountAmount = checked.discountAmount;
+      discountId = rule!.id;
+    }
+
+    const finalTotal = Math.max(0, subtotal - discountAmount);
     const reference = generateOrderReference();
     const now = new Date().toISOString();
     const metaEventId = data.metaEventId || `cod-${reference}`;
@@ -93,8 +134,8 @@ export const createOrderFn = createServerFn({ method: "POST" })
     const statements: D1PreparedStatement[] = [
       env.DB.prepare(
         `INSERT INTO orders
-          (id, status, customer_name, phone, email, city, address, note, subtotal, currency, meta_event_id, meta_fbp, meta_fbc, meta_source_url, client_ip, client_ua, meta_purchase_sent, created_at, updated_at)
-         VALUES (?1, 'pending', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 0, ?16, ?16)`,
+          (id, status, customer_name, phone, email, city, address, note, subtotal, discount_code, discount_amount, total, stock_deducted, currency, meta_event_id, meta_fbp, meta_fbc, meta_source_url, client_ip, client_ua, meta_purchase_sent, created_at, updated_at)
+         VALUES (?1, 'pending', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, ?12, ?13, ?14, ?15, ?16, ?17, ?18, 0, ?19, ?19)`,
       ).bind(
         reference,
         data.values.fullName,
@@ -104,6 +145,9 @@ export const createOrderFn = createServerFn({ method: "POST" })
         data.values.address,
         data.note,
         subtotal,
+        discountCode,
+        discountAmount,
+        finalTotal,
         currencyCode,
         metaEventId,
         metaFbp,
@@ -131,6 +175,16 @@ export const createOrderFn = createServerFn({ method: "POST" })
       ),
     ];
 
+    if (discountId) {
+      statements.push(
+        env.DB.prepare(
+          `UPDATE discounts
+           SET uses_count = uses_count + 1, updated_at = ?1
+           WHERE id = ?2 AND active = 1 AND (max_uses IS NULL OR uses_count < max_uses)`,
+        ).bind(now, discountId),
+      );
+    }
+
     try {
       await env.DB.batch(statements);
     } catch (error) {
@@ -138,10 +192,11 @@ export const createOrderFn = createServerFn({ method: "POST" })
         reference,
         error: error instanceof Error ? error.message : "unknown",
       });
-      throw new Error("Unable to record your order right now. Please try again.");
+      throw new Error(
+        "Unable to record your order right now. Please try again.",
+      );
     }
 
-    // Non-blocking email notification after D1 persistence succeeds.
     try {
       await notifyOrderCreated(env, {
         id: reference,
@@ -153,6 +208,9 @@ export const createOrderFn = createServerFn({ method: "POST" })
         address: data.values.address,
         note: data.note,
         subtotal,
+        discountCode,
+        discountAmount,
+        total: finalTotal,
         items,
         createdAt: now,
       });
@@ -167,7 +225,11 @@ export const createOrderFn = createServerFn({ method: "POST" })
       reference,
       status: "pending",
       lines: validatedLines,
-      total: subtotal,
+      items,
+      subtotal,
+      discountCode,
+      discountAmount,
+      total: finalTotal,
       metaEventId,
     };
   });
@@ -181,6 +243,7 @@ export const getAdminSessionFn = createServerFn({ method: "GET" }).handler(
 
 const listFilterSchema = z.object({
   status: z.enum(["all", ...ORDER_STATUSES]).catch("all"),
+  q: z.string().trim().max(80).catch(""),
 });
 
 export const listAdminOrdersFn = createServerFn({ method: "GET" })
@@ -190,7 +253,8 @@ export const listAdminOrdersFn = createServerFn({ method: "GET" })
     const env = getEnv();
 
     const countsResult = await env.DB.prepare(
-      `SELECT status, COUNT(*) as count, COALESCE(SUM(subtotal), 0) as total
+      `SELECT status, COUNT(*) as count,
+              COALESCE(SUM(CASE WHEN total > 0 THEN total ELSE subtotal END), 0) as total
        FROM orders GROUP BY status`,
     ).all<{ status: OrderStatus; count: number; total: number }>();
 
@@ -218,23 +282,34 @@ export const listAdminOrdersFn = createServerFn({ method: "GET" })
       }
     }
 
-    const ordersQuery =
-      data.status === "all"
-        ? env.DB.prepare(
-            `SELECT o.*, COALESCE((SELECT SUM(qty) FROM order_items oi WHERE oi.order_id = o.id), 0) as item_count
-             FROM orders o
-             ORDER BY o.created_at DESC
-             LIMIT 200`,
-          )
-        : env.DB.prepare(
-            `SELECT o.*, COALESCE((SELECT SUM(qty) FROM order_items oi WHERE oi.order_id = o.id), 0) as item_count
-             FROM orders o
-             WHERE o.status = ?1
-             ORDER BY o.created_at DESC
-             LIMIT 200`,
-          ).bind(data.status);
+    const whereParts: string[] = [];
+    const binds: unknown[] = [];
+    if (data.status !== "all") {
+      binds.push(data.status);
+      whereParts.push(`o.status = ?${binds.length}`);
+    }
+    if (data.q) {
+      const like = `%${data.q}%`;
+      binds.push(like);
+      const idx = binds.length;
+      whereParts.push(
+        `(o.id LIKE ?${idx} OR o.customer_name LIKE ?${idx} OR o.phone LIKE ?${idx} OR o.city LIKE ?${idx})`,
+      );
+    }
+    const whereClause = whereParts.length
+      ? `WHERE ${whereParts.join(" AND ")}`
+      : "";
 
-    const ordersResult = await ordersQuery.all<AdminOrderRow>();
+    const stmt = env.DB.prepare(
+      `SELECT o.*, COALESCE((SELECT SUM(qty) FROM order_items oi WHERE oi.order_id = o.id), 0) as item_count
+       FROM orders o
+       ${whereClause}
+       ORDER BY o.created_at DESC
+       LIMIT 200`,
+    );
+    const ordersResult = await (
+      binds.length ? stmt.bind(...binds) : stmt
+    ).all<AdminOrderRow>();
 
     return {
       counts,
@@ -315,41 +390,82 @@ export const updateAdminOrderStatusFn = createServerFn({ method: "POST" })
       throw new Error("Order not found.");
     }
 
-    const now = new Date().toISOString();
-    await env.DB.prepare(
-      `UPDATE orders SET status = ?1, updated_at = ?2 WHERE id = ?3`,
+    await ensureProductsSeeded(env);
+
+    const itemsRes = await env.DB.prepare(
+      `SELECT product_id, product_name, size, color, qty, unit_price, line_total
+       FROM order_items WHERE order_id = ?1`,
     )
-      .bind(data.status, now, data.id)
-      .run();
+      .bind(data.id)
+      .all<{
+        product_id: string;
+        product_name: string;
+        size: string;
+        color: string;
+        qty: number;
+        unit_price: number;
+        line_total: number;
+      }>();
+
+    const items: OrderItemSnapshot[] = (itemsRes.results ?? []).map((r) => ({
+      productId: r.product_id,
+      productName: r.product_name,
+      size: r.size,
+      color: r.color,
+      qty: Number(r.qty),
+      unitPrice: Number(r.unit_price),
+      lineTotal: Number(r.line_total),
+    }));
+
+    const now = new Date().toISOString();
+    const alreadyDeducted = Boolean(existing.stock_deducted);
+    let nextStockDeducted = alreadyDeducted;
+    const batch: D1PreparedStatement[] = [];
+
+    // Deduct stock once when order moves to confirmed/processing/completed;
+    // restore stock if a previously deducted order is cancelled.
+    const shouldDeduct =
+      !alreadyDeducted &&
+      (data.status === "confirmed" ||
+        data.status === "processing" ||
+        data.status === "completed");
+    const shouldRestore = alreadyDeducted && data.status === "cancelled";
+
+    if (shouldDeduct) {
+      nextStockDeducted = true;
+      for (const item of items) {
+        batch.push(
+          env.DB.prepare(
+            `UPDATE products
+             SET stock_count = MAX(0, stock_count - ?1), updated_at = ?2
+             WHERE id = ?3`,
+          ).bind(item.qty, now, item.productId),
+        );
+      }
+    } else if (shouldRestore) {
+      nextStockDeducted = false;
+      for (const item of items) {
+        batch.push(
+          env.DB.prepare(
+            `UPDATE products
+             SET stock_count = stock_count + ?1, updated_at = ?2
+             WHERE id = ?3`,
+          ).bind(item.qty, now, item.productId),
+        );
+      }
+    }
+
+    batch.push(
+      env.DB.prepare(
+        `UPDATE orders SET status = ?1, stock_deducted = ?2, updated_at = ?3 WHERE id = ?4`,
+      ).bind(data.status, nextStockDeducted ? 1 : 0, now, data.id),
+    );
+
+    await env.DB.batch(batch);
 
     // Fire server-side Meta CAPI Purchase ONCE when admin confirms a COD order.
     let metaPurchaseSent = Boolean(existing.meta_purchase_sent);
     if (data.status === "confirmed" && !existing.meta_purchase_sent) {
-      const itemsRes = await env.DB.prepare(
-        `SELECT product_id, product_name, size, color, qty, unit_price, line_total
-         FROM order_items WHERE order_id = ?1`,
-      )
-        .bind(data.id)
-        .all<{
-          product_id: string;
-          product_name: string;
-          size: string;
-          color: string;
-          qty: number;
-          unit_price: number;
-          line_total: number;
-        }>();
-
-      const items: OrderItemSnapshot[] = (itemsRes.results ?? []).map((r) => ({
-        productId: r.product_id,
-        productName: r.product_name,
-        size: r.size,
-        color: r.color,
-        qty: Number(r.qty),
-        unitPrice: Number(r.unit_price),
-        lineTotal: Number(r.line_total),
-      }));
-
       const sent = await sendMetaConfirmedPurchase(env, {
         id: existing.id,
         metaEventId: existing.meta_event_id,
@@ -361,7 +477,7 @@ export const updateAdminOrderStatusFn = createServerFn({ method: "POST" })
         phone: existing.phone,
         email: existing.email,
         city: existing.city,
-        subtotal: Number(existing.subtotal),
+        subtotal: orderPayableTotal(existing),
         items,
       });
 
@@ -378,6 +494,7 @@ export const updateAdminOrderStatusFn = createServerFn({ method: "POST" })
     return {
       id: data.id,
       status: data.status,
+      stockDeducted: nextStockDeducted,
       updatedAt: now,
       metaPurchaseSent,
     };
@@ -392,7 +509,8 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
     const query =
       data.status === "all"
         ? env.DB.prepare(
-            `SELECT o.id, o.status, o.customer_name, o.phone, o.email, o.city, o.address, o.note, o.subtotal, o.created_at,
+            `SELECT o.id, o.status, o.customer_name, o.phone, o.email, o.city, o.address, o.note,
+                    o.subtotal, o.discount_code, o.discount_amount, o.total, o.created_at,
                     GROUP_CONCAT(oi.product_name || ' (' || oi.color || '/' || oi.size || ' x' || oi.qty || ')', '; ') as items_summary
              FROM orders o
              LEFT JOIN order_items oi ON oi.order_id = o.id
@@ -401,7 +519,8 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
              LIMIT 1000`,
           )
         : env.DB.prepare(
-            `SELECT o.id, o.status, o.customer_name, o.phone, o.email, o.city, o.address, o.note, o.subtotal, o.created_at,
+            `SELECT o.id, o.status, o.customer_name, o.phone, o.email, o.city, o.address, o.note,
+                    o.subtotal, o.discount_code, o.discount_amount, o.total, o.created_at,
                     GROUP_CONCAT(oi.product_name || ' (' || oi.color || '/' || oi.size || ' x' || oi.qty || ')', '; ') as items_summary
              FROM orders o
              LEFT JOIN order_items oi ON oi.order_id = o.id
@@ -411,21 +530,25 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
              LIMIT 1000`,
           ).bind(data.status);
 
-    const rows = (
-      await query.all<{
-        id: string;
-        status: string;
-        customer_name: string;
-        phone: string;
-        email: string;
-        city: string;
-        address: string;
-        note: string;
-        subtotal: number;
-        created_at: string;
-        items_summary: string | null;
-      }>()
-    ).results ?? [];
+    const rows =
+      (
+        await query.all<{
+          id: string;
+          status: string;
+          customer_name: string;
+          phone: string;
+          email: string;
+          city: string;
+          address: string;
+          note: string;
+          subtotal: number;
+          discount_code: string;
+          discount_amount: number;
+          total: number;
+          created_at: string;
+          items_summary: string | null;
+        }>()
+      ).results ?? [];
 
     const header = [
       "Order ID",
@@ -438,6 +561,9 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
       "Address",
       "Items",
       "Subtotal (PKR)",
+      "Discount Code",
+      "Discount (PKR)",
+      "Total (PKR)",
       "Note",
     ];
     const lines = [
@@ -454,6 +580,9 @@ export const exportAdminOrdersCsvFn = createServerFn({ method: "GET" })
           r.address,
           r.items_summary ?? "",
           r.subtotal,
+          r.discount_code || "",
+          r.discount_amount || 0,
+          orderPayableTotal(r),
           r.note,
         ]
           .map(safeCsvCell)

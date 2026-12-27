@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { products } from "../../data/products";
+import { products as fallbackProducts } from "../../data/products";
 import type { Product } from "../../data/products";
 import { ProductCard } from "../../components/ui/ProductCard";
 import { Select } from "../../components/ui/Select";
@@ -11,9 +11,11 @@ import { allColors, allSizes, categories, filterProducts } from "./search";
 import type { CatalogSearch } from "./search";
 
 export function Catalog({
+  products = fallbackProducts,
   search,
   onChange,
 }: {
+  products?: Product[];
   search: CatalogSearch;
   onChange: (search: Partial<CatalogSearch>) => void;
 }) {

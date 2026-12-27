@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { products } from "../data/products";
 import { siteUrl } from "../data/site";
+import { getActiveProductsFromDb } from "../server/catalog";
+import { getEnv } from "../server/env";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: () => {
+      GET: async () => {
+        const products = await getActiveProductsFromDb(getEnv());
         const urls = [
           { loc: `${siteUrl}/`, priority: "1.0" },
           { loc: `${siteUrl}/shop`, priority: "0.9" },
@@ -26,7 +28,7 @@ ${urls.map((u) => `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority><
           status: 200,
           headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
+            "Cache-Control": "public, max-age=300",
           },
         });
       },

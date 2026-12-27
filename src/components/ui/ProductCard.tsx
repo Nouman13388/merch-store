@@ -19,7 +19,7 @@ export function ProductCard({
         params={{ slug: product.slug }}
         className="product-image"
       >
-        <Image image={product.images[0]} />
+        {product.images[0] && <Image image={product.images[0]} />}
         {product.badges[0] && (
           <Badge className={product.inStock ? "badge-stock" : ""}>
             {product.badges[0]}

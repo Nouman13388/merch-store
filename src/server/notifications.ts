@@ -13,6 +13,9 @@ export type OrderNotificationPayload = {
   address: string;
   note: string;
   subtotal: number;
+  discountCode?: string;
+  discountAmount?: number;
+  total?: number;
   items: OrderItemSnapshot[];
   createdAt: string;
 };
@@ -38,7 +41,14 @@ async function sendResendEmail(
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
-    console.error("Resend email failed", { status: response.status });
+    let reason = "";
+    try {
+      const err = (await response.json()) as { message?: string };
+      reason = err.message || "";
+    } catch {
+      /* ignore parse failure */
+    }
+    console.error("Resend email failed", { status: response.status, reason });
   }
 }
 
@@ -72,12 +82,18 @@ export async function notifyOrderCreated(
 
   const jobs: Promise<void>[] = [];
 
+  const payable = order.total ?? order.subtotal;
+  const discountLine =
+    order.discountAmount && order.discountAmount > 0
+      ? `<br/><strong>Discount (${escHtml(order.discountCode || "PROMO")}):</strong> -${escHtml(money(order.discountAmount))}`
+      : "";
+
   if (notifyTo) {
     jobs.push(
       sendResendEmail(apiKey, {
         from,
         to: [notifyTo],
-        subject: `New COD Order ${order.id} — ${money(order.subtotal)} (${order.city})`,
+        subject: `New COD Order ${order.id} — ${money(payable)} (${order.city})`,
         html: `
           <h2>New Cash on Delivery Order (Pending Confirmation)</h2>
           <p><strong>Order ID:</strong> ${escHtml(order.id)}<br/>
@@ -90,7 +106,7 @@ export async function notifyOrderCreated(
           ${order.note ? `<strong>Note:</strong> ${escHtml(order.note)}<br/>` : ""}</p>
           <h3>Items</h3>
           <ul>${renderItemsHtml(order.items)}</ul>
-          <p><strong>Subtotal (excluding delivery):</strong> ${escHtml(money(order.subtotal))}</p>
+          <p><strong>Subtotal:</strong> ${escHtml(money(order.subtotal))}${discountLine}<br/><strong>Total (excluding delivery):</strong> ${escHtml(money(payable))}</p>
           <p>Review and confirm this order in the admin portal before dispatch.</p>
         `,
       }),
@@ -108,7 +124,7 @@ export async function notifyOrderCreated(
           <p>We have received your Cash on Delivery order <strong>${escHtml(order.id)}</strong>. It is currently <strong>pending confirmation</strong>—our team will contact you on <strong>${escHtml(order.phone)}</strong> to confirm your details and delivery charge before dispatch.</p>
           <h3>Order summary</h3>
           <ul>${renderItemsHtml(order.items)}</ul>
-          <p><strong>Merchandise subtotal:</strong> ${escHtml(money(order.subtotal))} (Cash on Delivery)</p>
+          <p><strong>Subtotal:</strong> ${escHtml(money(order.subtotal))}${discountLine}<br/><strong>Estimated total (COD):</strong> ${escHtml(money(payable))}</p>
           <p>Delivery takes 4 to 5 days across Pakistan after confirmation.</p>
         `,
       }),

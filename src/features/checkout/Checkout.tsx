@@ -72,7 +72,12 @@ export function Checkout() {
     inFlight.current = true;
     setSubmitting(true);
     try {
-      const receipt = await submitOrder(result.data, cart.lines, cart.note);
+      const receipt = await submitOrder(
+        result.data,
+        cart.lines,
+        cart.note,
+        cart.discount?.code ?? "",
+      );
       // Fire COD Lead event (NOT Purchase—Purchase fires server-side only after admin confirms).
       trackCodOrderLead(
         receipt.metaEventId,

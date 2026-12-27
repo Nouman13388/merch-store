@@ -1,11 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { editorialImage, journalImage, products } from "../data/products";
+import { editorialImage, journalImage, products as fallbackProducts } from "../data/products";
+import type { Product } from "../data/products";
 import { paymentCopy, returnsCopy, shippingCopy } from "../data/site";
 import { ProductCard } from "../components/ui/ProductCard";
 import { Image } from "../components/ui/Image";
 import { Icon } from "../components/ui/Icon";
 
-export function Home() {
+export function Home({ products = fallbackProducts }: { products?: Product[] }) {
+  const featured = products.slice(0, 4);
+  const firstClean = products.find((p) => p.category === "Clean Leather") ?? fallbackProducts[0];
+  const secondClean =
+    products.filter((p) => p.category === "Clean Leather")[1] ?? fallbackProducts[1];
+  const firstRacing = products.find((p) => p.category === "Racing") ?? fallbackProducts[5];
   return (
     <>
       <section className="hero">
@@ -64,8 +70,8 @@ export function Home() {
               </Link>
             </div>
             <div className="detail-photo">
-              <Image image={products[0].images[0]} />
-              <span className="eyebrow">Launch / Rs. 6,500</span>
+              {firstClean.images[0] && <Image image={firstClean.images[0]} />}
+              <span className="eyebrow">Launch / Rs. {firstClean.price.toLocaleString("en-US")}</span>
             </div>
           </div>
         </div>
@@ -81,7 +87,7 @@ export function Home() {
           </Link>
         </div>
         <div className="product-grid">
-          {products.slice(0, 4).map((product) => (
+          {featured.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
@@ -131,19 +137,19 @@ export function Home() {
               name: "Clean Leather",
               label: "01 / Everyday Cut",
               category: "Clean Leather" as const,
-              image: products[0].images[0],
+              image: firstClean.images[0],
             },
             {
               name: "Jet Black Essentials",
               label: "02 / In Stock",
               category: "Clean Leather" as const,
-              image: products[1].images[0],
+              image: secondClean.images[0],
             },
             {
               name: "Racing Editions",
               label: "03 / Motorsport",
               category: "Racing" as const,
-              image: products[5].images[0],
+              image: firstRacing.images[0],
             },
           ].map((category) => (
             <Link

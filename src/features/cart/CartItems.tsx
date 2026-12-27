@@ -1,16 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { findProduct } from "../../data/products";
 import { money } from "../../lib/money";
 import { QuantityStepper } from "../../components/ui/QuantityStepper";
 import { Image } from "../../components/ui/Image";
 import { useCart } from "./CartProvider";
 import { lineKey } from "./model";
+
 export function CartItems({ onNavigate }: { onNavigate?: () => void }) {
-  const { lines, dispatch } = useCart();
+  const { lines, dispatch, lookupProduct, catalog } = useCart();
   return (
     <div className="cart-items">
       {lines.map((line) => {
-        const product = findProduct(line.productId)!;
+        const product = lookupProduct(line.productId);
+        if (!product) return null;
         const key = lineKey(line);
         return (
           <article className="cart-item" key={key}>
@@ -19,7 +20,7 @@ export function CartItems({ onNavigate }: { onNavigate?: () => void }) {
               params={{ slug: product.slug }}
               onClick={onNavigate}
             >
-              <Image image={product.images[0]} />
+              {product.images[0] && <Image image={product.images[0]} />}
             </Link>
             <div className="cart-item-info">
               <p className="eyebrow muted">
@@ -48,7 +49,9 @@ export function CartItems({ onNavigate }: { onNavigate?: () => void }) {
                 <QuantityStepper
                   quantity={line.qty}
                   label={`Quantity for ${product.name}`}
-                  onChange={(qty) => dispatch({ type: "set", key, qty })}
+                  onChange={(qty) =>
+                    dispatch({ type: "set", key, qty, catalog })
+                  }
                 />
                 <button
                   className="remove-button"
