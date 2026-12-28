@@ -13,7 +13,7 @@ declare global {
   interface Window {
     fbq?: FbqFn;
     _fbq?: FbqFn;
-    __REDLINE_META__?: { pixelId?: string };
+    __REDLINE_META__?: { pixelId?: string; initialized?: boolean };
   }
 }
 
@@ -25,12 +25,11 @@ const buildPixelId =
     : "";
 
 function getActivePixelId(): string {
-  if (buildPixelId) return buildPixelId;
   if (typeof window !== "undefined") {
     const runtimeId = window.__REDLINE_META__?.pixelId?.trim() ?? "";
     if (runtimeId) return runtimeId;
   }
-  return "";
+  return buildPixelId;
 }
 
 let initialized = false;
@@ -53,6 +52,7 @@ export function createEventId(): string {
 export function initMetaPixel(): void {
   if (typeof window === "undefined" || initialized || !isPixelEnabled()) return;
   initialized = true;
+  if (window.__REDLINE_META__?.initialized && window.fbq) return;
 
   if (!window.fbq) {
     const fbq: FbqFn = (...args: unknown[]) => {

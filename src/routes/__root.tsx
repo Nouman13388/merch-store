@@ -75,7 +75,7 @@ function Document({ children }: { children: React.ReactNode }) {
         {!isAdmin && metaConfig?.pixelId && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `window.__REDLINE_META__=${JSON.stringify({ pixelId: metaConfig.pixelId })};`,
+              __html: `window.__REDLINE_META__=${JSON.stringify({ pixelId: metaConfig.pixelId, initialized: true })};!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JSON.stringify(metaConfig.pixelId)});`,
             }}
           />
         )}
@@ -89,6 +89,18 @@ function Document({ children }: { children: React.ReactNode }) {
         )}
       </head>
       <body className={isAdmin ? "is-admin-body" : undefined}>
+        {!isAdmin && metaConfig?.pixelId && (
+          <noscript>
+            <img
+              height={1}
+              width={1}
+              loading="lazy"
+              style={{ display: "none" }}
+              alt="Meta Pixel"
+              src={`https://www.facebook.com/tr?id=${encodeURIComponent(metaConfig.pixelId)}&ev=PageView&noscript=1`}
+            />
+          </noscript>
+        )}
         <RouteProgressBar />
         <a href="#main" className="skip-link">
           Skip to content
